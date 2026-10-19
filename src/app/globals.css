@@ -1,0 +1,388 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Tokens ---------- */
+:root {
+  --ground: #eef1f5;
+  --ground-2: #e2e7ee;
+  --card: #ffffff;
+  --ink: #0c1120;
+  --ink-2: #474f62;
+  --ink-3: #5d6579;
+  --rule: rgb(12 17 32 / 0.12);
+  --rule-strong: rgb(12 17 32 / 0.22);
+  --station: #ffffff;
+
+  /* the six lines */
+  --l1: #2b59ff; /* web platforms */
+  --l2: #ff4b2b; /* ai & llm */
+  --l3: #7b5cff; /* design systems */
+  --l4: #ff4fa0; /* brand identity */
+  --l5: #ffb21e; /* growth */
+  --l6: #12b886; /* full-stack */
+
+  /* signal: reserved for the primary action */
+  --danger: #c92a0e;
+  --signal: #c8f031;
+  --signal-ink: #0c1120;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ground: #090c17;
+  --ground-2: #111628;
+  --card: #141a2e;
+  --ink: #eef1f7;
+  --ink-2: #a6adc0;
+  --ink-3: #7d859b;
+  --rule: rgb(238 241 247 / 0.1);
+  --rule-strong: rgb(238 241 247 / 0.2);
+  --station: #090c17;
+
+  --danger: #ff7a5c;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ground-2: var(--ground-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-l1: var(--l1);
+  --color-l2: var(--l2);
+  --color-l3: var(--l3);
+  --color-l4: var(--l4);
+  --color-l5: var(--l5);
+  --color-l6: var(--l6);
+  --color-station: var(--station);
+  --color-danger: var(--danger);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--ground);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--l1);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* inputs inside a popover that already shows it's active */
+.focus-quiet:focus-visible {
+  outline: none;
+}
+
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+input,
+textarea {
+  caret-color: var(--l2);
+}
+
+/* no visible scrollbar: the page still scrolls (wheel, touch, keys), the bar just isn't drawn */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* theme switch: smooth colour hand-off without animating every node */
+html.theme-fade,
+html.theme-fade * {
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    color 0.5s var(--ease-out),
+    fill 0.5s var(--ease-out),
+    stroke 0.5s var(--ease-out) !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ---------- Utilities ---------- */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+@utility gutter {
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+
+/* SplitText lines that clip their words without cutting descenders */
+.split-line {
+  overflow: clip;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
+/* manifesto: lines clip only at the bottom, so words rise out of their line but can overshoot upward */
+.manifesto .m-line-mask {
+  overflow: visible !important;
+  clip-path: inset(-1em -2em 0 -2em);
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+/* the acting words are SplitText's own word elements (already relatively positioned inline-blocks) */
+/* every word lands in its line's colour (--wc) and settles to ink as --w runs 0 → 1 */
+.manifesto .m-word {
+  color: color-mix(in oklab, var(--wc, var(--ink)) calc((1 - var(--w, 1)) * 100%), var(--ink));
+}
+/* "website", crossed out: a thin straight rule through the lowercase, and the word greys out under it */
+.manifesto .m-strike {
+  color: color-mix(in oklab, var(--ink-3) calc(var(--s, 1) * 100%), var(--ink));
+}
+.manifesto .m-strike::after {
+  content: "";
+  position: absolute;
+  left: -0.02em;
+  right: -0.02em;
+  top: 56%;
+  height: 0.065em;
+  border-radius: 1em;
+  background: var(--l2);
+  transform: scaleX(var(--s, 1));
+  transform-origin: left center;
+}
+/* "leave." tips off its right foot (so it never dips below the line's clip) and turns pink on its way out */
+.manifesto .m-leave {
+  transform-origin: 100% 100%;
+  color: var(--l4);
+}
+/* "compounds": each letter catches a line colour as it climbs */
+.manifesto .m-kchar {
+  color: color-mix(in oklab, var(--kc) calc(var(--k, 1) * 100%), var(--ink));
+}
+/* "network", stuck on as a sticker */
+.manifesto .m-pill {
+  isolation: isolate;
+  color: color-mix(in oklab, #fff calc(var(--p, 1) * 100%), var(--ink));
+}
+.manifesto .m-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0.1em -0.18em -0.06em;
+  z-index: -1;
+  border-radius: 0.26em;
+  background: var(--l1);
+  transform: scale(var(--p, 1));
+}
+
+/* navbar at the end of the line: a six-colour ring that slowly turns around the capsule edge */
+@property --ring-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.nav-ring {
+  padding: 1.5px;
+  background: conic-gradient(from var(--ring-a), var(--l1), var(--l2), var(--l3), var(--l4), var(--l5), var(--l6), var(--l1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: nav-ring 7s linear infinite;
+}
+@keyframes nav-ring {
+  to {
+    --ring-a: 360deg;
+  }
+}
+/* the train: a short bright segment lapping the ring faster than the colours turn */
+.nav-ring-train {
+  padding: 2px;
+  background: conic-gradient(from var(--ring-a), transparent 0 86%, var(--ink) 93%, transparent 97%);
+  animation-duration: 2.6s;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+[data-theme="dark"] .nav-ring-train {
+  background: conic-gradient(from var(--ring-a), transparent 0 86%, #fff 93%, transparent 97%);
+}
+/* a beacon around the "Start a build" arrow while you're at the end of the line */
+.nav-beacon {
+  box-shadow: 0 0 0 2px var(--signal);
+  animation: nav-beacon 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes nav-beacon {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-ring,
+  .nav-beacon {
+    animation: none;
+  }
+  .nav-ring-train,
+  .nav-beacon {
+    display: none;
+  }
+}
+
+/* citizen pass foil: a light spot and a rainbow sheen that follow the pointer */
+.pass-holo {
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.55), transparent 38%),
+    linear-gradient(115deg, transparent 18%, rgb(255 79 160 / 0.35) 34%, rgb(43 89 255 / 0.3) 48%, rgb(18 184 134 / 0.3) 60%, rgb(255 178 30 / 0.35) 72%, transparent 86%);
+  background-size: 100% 100%, 260% 260%;
+  background-position: 0 0, var(--mx, 50%) var(--my, 50%);
+  mix-blend-mode: soft-light;
+}
+
+/* people heading: letters rise out of their line (clipped only at the bottom, so they can bounce
+   above it) and land in a line colour (--cc) before settling as --k runs 0 → 1 */
+.people-title .pt-line-mask {
+  overflow: visible !important;
+  clip-path: inset(-1em -1em 0 -1em);
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.people-title .pt-char {
+  color: color-mix(in oklab, var(--cc, currentColor) calc((1 - var(--k, 1)) * 100%), currentColor);
+  will-change: transform;
+}
+.people-title .text-l2 .pt-char {
+  color: var(--l2);
+}
+
+/* custom cursor: the system arrow hides while the train is on (fine pointers only), text fields keep their caret */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+.cursor-engine {
+  transition:
+    background-color 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+/* over a button: the dot swells a little and turns lime, edged in ink so it reads on lime buttons too */
+.cursor-engine[data-state="hover"] {
+  background-color: var(--signal);
+  border-color: var(--ink);
+}
+/* with a label (e.g. "Drag"): a filled lime badge */
+.cursor-engine[data-state="label"] {
+  background-color: var(--signal);
+  border-color: var(--signal-ink);
+}
+.cursor-ping {
+  position: fixed;
+  z-index: 300;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 3px solid var(--ink);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+/* hatch used by unbuilt stations (work placeholders) */
+.hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--rule) 0 2px,
+    transparent 2px 14px
+  );
+}
+
+/* map grid behind the network */
+.map-grid {
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 85%);
+}
+
+/* marquee keeps running on the compositor */
+.marquee-track {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
