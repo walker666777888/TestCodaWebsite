@@ -353,6 +353,43 @@ html.has-cursor :is(input, textarea, [contenteditable="true"]) {
   pointer-events: none;
 }
 
+/* hero map labels: real text warped onto the 3D scene (MapField), so it stays sharp at any density */
+.map-type {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.map-type > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+.map-type-name {
+  justify-content: center;
+  color: #0c1120;
+  font-weight: 800;
+}
+.map-type-name b {
+  color: #ff6a1a;
+  font-weight: inherit;
+}
+.map-type-sign {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* case study: lifecycle stations light up in their line colour as the line reaches them */
+.cs-life-dot.is-on {
+  background: var(--dot);
+  transform: scale(1.12);
+}
 /* hatch used by unbuilt stations (work placeholders) */
 .hatch {
   background-image: repeating-linear-gradient(

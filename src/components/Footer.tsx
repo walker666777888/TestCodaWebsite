@@ -15,7 +15,7 @@ const dotColors = ["var(--l2)", "var(--l1)", "var(--l3)", "var(--l4)", "var(--l5
 // footer links each take their own line colour on hover
 const linkColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l6)"];
 
-export function Footer() {
+export function Footer({ base = "" }: { base?: string } = {}) {
   const root = useRef<HTMLElement>(null);
   const [dot, setDot] = useState(0);
   const [rides, setRides] = useState(0);
@@ -75,7 +75,7 @@ export function Footer() {
               {nav.map((n, i) => (
                 <li key={n.href}>
                   <a
-                    href={n.href}
+                    href={`${base}${n.href}`}
                     className="group inline-flex min-h-10 items-center gap-2.5 font-medium text-ink-2 transition-colors duration-300 hover:text-[var(--c)]"
                     style={{ ["--c" as string]: linkColors[i % linkColors.length] }}
                   >
@@ -97,7 +97,7 @@ export function Footer() {
               {lines.map((l) => (
                 <li key={l.id}>
                   <a
-                    href="#lines"
+                    href={`${base}#lines`}
                     className="group inline-flex min-h-10 items-center gap-2.5 font-medium text-ink-2 transition-colors duration-300 hover:text-[var(--c)]"
                     style={{ ["--c" as string]: `var(--${l.id})` }}
                   >

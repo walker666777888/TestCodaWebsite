@@ -17,6 +17,31 @@ const RIBBON_H = 0.13;
 
 type Pt = [number, number];
 
+// ---- projective warp: a CSS matrix3d that maps a w×h box onto any four screen points ----
+type M3 = number[];
+const adj = (m: M3): M3 => [
+  m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4],
+  m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5],
+  m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3],
+];
+const mul = (a: M3, b: M3): M3 => {
+  const c: M3 = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) c[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
+  return c;
+};
+const basis = (q: number[]): M3 => {
+  const m = [q[0], q[2], q[4], q[1], q[3], q[5], 1, 1, 1];
+  const a = adj(m);
+  const v = [a[0] * q[6] + a[1] * q[7] + a[2], a[3] * q[6] + a[4] * q[7] + a[5], a[6] * q[6] + a[7] * q[7] + a[8]];
+  return mul(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]);
+};
+/** box corners (TL, TR, BL, BR) → quad corners, as a matrix3d() string */
+const warp = (w: number, h: number, q: number[]) => {
+  const t = mul(basis(q), adj(basis([0, 0, w, 0, 0, h, w, h])));
+  const n = t.map((x) => x / t[8]);
+  return `matrix3d(${n[0]},${n[3]},0,${n[6]},${n[1]},${n[4]},0,${n[7]},0,0,1,0,${n[2]},${n[5]},0,1)`;
+};
+
 /**
  * 3D extruded map: the network as a raised architectural model on a tilted plane, lit from above
  * with real shadows. Trains ride the routes; the model leans with the pointer.
@@ -35,7 +60,9 @@ export function MapField({ viewBox, className = "" }: Props) {
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const small = window.matchMedia("(max-width: 767px)").matches;
-      const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5);
+      // phones have dense screens but a small canvas, so they can afford 2x and stay sharp;
+      // the big desktop canvas stays at 1.5x to keep the frame rate up
+      const dpr = Math.min(window.devicePixelRatio || 1, small ? 2 : 1.5);
 
       let renderer: import("three").WebGLRenderer;
       try {
@@ -191,53 +218,25 @@ export function MapField({ viewBox, className = "" }: Props) {
       hubTop.position.z = HUB_H - 0.01;
       hub.add(hubBase, hubTop);
 
-      // printed type: the name on the block, the station sign on the ground
-      const textTex = (draw: (c: CanvasRenderingContext2D, w: number, h: number) => void, w: number, h: number) => {
-        const cv = document.createElement("canvas");
-        cv.width = w;
-        cv.height = h;
-        draw(cv.getContext("2d")!, w, h);
-        const t = new THREE.CanvasTexture(cv);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        disposables.push(t);
-        return t;
-      };
-      const display = () => css().getPropertyValue("--font-bricolage").trim() || "sans-serif";
-      const nameMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
-      const signMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
-      disposables.push(nameMat, signMat);
-      const paintType = () => {
-        const ink = isDark() ? "#eef1f7" : "#0c1120";
-        nameMat.map?.dispose();
-        nameMat.map = textTex((c, w, h) => {
-          // "CODA" in ink with an orange full stop, centred as one word
-          c.font = `800 ${h * 0.62}px ${display()}`;
-          c.textBaseline = "middle";
-          const word = c.measureText("CODA").width;
-          const stop = c.measureText(".").width;
-          const x0 = (w - word - stop) / 2;
-          c.fillStyle = "#0c1120";
-          c.fillText("CODA", x0, h * 0.54);
-          c.fillStyle = "#ff6a1a";
-          c.fillText(".", x0 + word, h * 0.54);
-        }, 1024, 280);
-        nameMat.needsUpdate = true;
-        signMat.map?.dispose();
-        signMat.map = textTex((c, w, h) => {
-          c.fillStyle = ink;
-          c.font = `700 ${h * 0.5}px ${display()}`;
-          c.textBaseline = "middle";
-          c.fillText("Citizen Of Digital Age", 0, h * 0.52);
-        }, 2048, 200);
-        signMat.needsUpdate = true;
-      };
-      const name = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 0.56), nameMat);
+      // printed type: the browser draws it as real text laid onto the scene (see placeType), so it stays
+      // pin-sharp at any screen density; the planes below only mark where it sits
+      const typeLayer = document.createElement("div");
+      typeLayer.className = "map-type";
+      typeLayer.innerHTML = '<span class="map-type-name">CODA<b>.</b></span><span class="map-type-sign">Citizen Of Digital Age</span>';
+      host.appendChild(typeLayer);
+      const nameEl = typeLayer.children[0] as HTMLElement;
+      const signEl = typeLayer.children[1] as HTMLElement;
+      const labelMat = new THREE.MeshBasicMaterial({ visible: false });
+      disposables.push(labelMat);
+      const NAME_W = 2.04;
+      const NAME_H = 0.56;
+      const name = new THREE.Mesh(new THREE.PlaneGeometry(NAME_W, NAME_H), labelMat);
       name.position.z = HUB_H + 0.02;
       hub.add(name);
-      // wide canvas (2048×200) on a matching plane so the larger type is never cropped
+      // a long, low strip on the ground, wide enough that the sign is never cropped
       const SIGN_W = 5.7;
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(SIGN_W, (SIGN_W * 200) / 2048), signMat);
+      const SIGN_H = (SIGN_W * 200) / 2048;
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(SIGN_W, SIGN_H), labelMat);
       const signPos = toWorld(1272 + (SIGN_W * UNIT) / 2, 402);
       sign.position.set(signPos.x, signPos.y, 0.01);
       rig.add(sign);
@@ -290,15 +289,45 @@ export function MapField({ viewBox, className = "" }: Props) {
         hemi.intensity = dark ? 1.1 : 1.6;
         ringMat.color.set("#0c1120");
         lineMats.forEach((m, i) => m.color.setStyle(css().getPropertyValue(`--${heroLines[i].id}`).trim() || "#888"));
-        paintType();
       };
       applyTheme();
-      document.fonts?.ready.then(() => !disposed && (paintType(), !running && render()));
       const themeObserver = new MutationObserver(() => {
         applyTheme();
         if (!running) render();
       });
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+      // ---- crisp type: each label is laid out at the size it shows on screen (so the browser rasterises it
+      // 1:1, not scaled) and warped onto its plane with a perspective-correct matrix3d every frame ----
+      let hostW = 1;
+      let hostH = 1;
+      const pt = new THREE.Vector3();
+      const quad = (mesh: import("three").Mesh, w: number, h: number) =>
+        [[-w / 2, h / 2], [w / 2, h / 2], [-w / 2, -h / 2], [w / 2, -h / 2]].flatMap(([x, y]) => {
+          pt.set(x, y, 0);
+          mesh.localToWorld(pt).project(camera);
+          return [((pt.x + 1) / 2) * hostW, ((1 - pt.y) / 2) * hostH];
+        });
+      const box = { name: [1, 1], sign: [1, 1] };
+      const sizeLabel = (el: HTMLElement, q: number[], ratio: number, text: number) => {
+        const w = Math.max(24, Math.hypot(q[2] - q[0], q[3] - q[1]));
+        const h = w / ratio;
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.fontSize = `${h * text}px`;
+        return [w, h];
+      };
+      const fitType = () => {
+        rig.updateMatrixWorld(true);
+        box.name = sizeLabel(nameEl, quad(name, NAME_W, NAME_H), NAME_W / NAME_H, 0.62);
+        box.sign = sizeLabel(signEl, quad(sign, SIGN_W, SIGN_H), SIGN_W / SIGN_H, 0.5);
+      };
+      const placeType = () => {
+        nameEl.style.transform = warp(box.name[0], box.name[1], quad(name, NAME_W, NAME_H));
+        signEl.style.transform = warp(box.sign[0], box.sign[1], quad(sign, SIGN_W, SIGN_H));
+        // the name rides on the hub block, so it arrives as the block rises
+        nameEl.style.opacity = String(Math.min(1, Math.max(0, (hub.scale.z - 0.6) / 0.4)));
+      };
 
       // ---- sizing: keep the hub where the flat map puts it ----
       const [vx, vy, vw, vh] = viewBox;
@@ -317,6 +346,9 @@ export function MapField({ viewBox, className = "" }: Props) {
         camera.fov = (2 * Math.atan(fullH / (2 * D * UNIT * scale * 0.74)) * 180) / Math.PI;
         camera.setViewOffset(fullW, fullH, W - hx, H - hy, W, H);
         camera.updateProjectionMatrix();
+        hostW = W;
+        hostH = H;
+        fitType();
         if (!running) render();
       };
       const ro = new ResizeObserver(resize);
@@ -339,7 +371,10 @@ export function MapField({ viewBox, className = "" }: Props) {
       });
       const easeOut = (k: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
 
-      const render = () => renderer.render(scene, camera);
+      const render = () => {
+        renderer.render(scene, camera);
+        placeType();
+      };
       const clock = new THREE.Clock();
       let t = 0;
       let raf = 0;
@@ -423,8 +458,7 @@ export function MapField({ viewBox, className = "" }: Props) {
         document.removeEventListener("visibilitychange", onVis);
         window.removeEventListener("coda:theme-switch", onThemeSwitch);
         window.removeEventListener("pointermove", onMove);
-        nameMat.map?.dispose();
-        signMat.map?.dispose();
+        typeLayer.remove();
         disposables.forEach((d) => d.dispose());
         renderer.dispose();
         renderer.domElement.remove();

@@ -53,3 +53,6 @@ next-env.d.ts
 
 # windows folder settings
 desktop.ini
+
+# unblurred originals of the TARI screenshots: they show real email addresses, so they stay local
+/public/work/tari-ethics/

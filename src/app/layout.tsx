@@ -29,10 +29,10 @@ export const metadata: Metadata = {
   keywords: [
     "Web Platform Development",
     "AI & LLM Integration",
-    "Design System Creation",
-    "Brand Identity",
-    "SEO & Growth Engineering",
     "Full-Stack Web Applications",
+    "Design System Creation",
+    "Performance Marketing",
+    "Ecommerce & Growth",
   ],
   openGraph: {
     title: site.title,
