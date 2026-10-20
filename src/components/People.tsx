@@ -30,7 +30,9 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
       dragSnapToOrigin
       dragTransition={{ bounceStiffness: 320, bounceDamping: 16 }}
       whileDrag={{ scale: 1.08, rotate: 0, cursor: "grabbing" }}
-      whileHover={draggable && !reduce ? { scale: 1.03, rotate: 0 } : undefined}
+      // hover lifts and straightens the pass rather than scaling it: a scaled 3D card gets stretched
+      // from its normal-size picture and goes soft, a lift keeps the photo and name sharp
+      whileHover={draggable && !reduce ? { y: -10, rotate: 0 } : undefined}
       onDragStart={() => {
         dragged.current = true;
         setZ(++topZ); // the last pass touched sits on top, but only within this section
@@ -47,9 +49,9 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
           e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
           e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
         }}
-        data-cursor={draggable ? "Drag" : undefined}
+        data-cursor={draggable ? "Flip" : undefined}
         aria-pressed={flipped}
-        aria-label={`${person.name}, ${person.role}. ${flipped ? "Showing details. Press to see the front." : "Press to see more."}`}
+        aria-label={`${person.name ? `${person.name}, ` : ""}${person.role}. ${flipped ? "Showing details. Press to see the front." : "Press to see more."}`}
         className={`group block w-full text-left [perspective:1200px] ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         <motion.div
@@ -103,37 +105,65 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
               <span className="rounded-full bg-black/30 px-2.5 py-1 font-mono text-[0.6rem] font-bold tracking-[0.18em] text-white backdrop-blur-md">
                 CODA · CITIZEN
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="rounded-full bg-white/85 px-2 py-1 font-mono text-[0.6rem] font-bold tracking-[0.18em] text-[#0c1120] backdrop-blur-md">
-                  SAMPLE
-                </span>
-                <span className="rounded-full px-2 py-1 font-mono text-[0.62rem] font-bold" style={{ background: `var(--${line.id})`, color: onLine }}>
-                  {line.code}
-                </span>
-              </span>
             </div>
 
             <div className="absolute inset-x-0 bottom-0 px-5 pb-5">
-              <p className="font-display text-[1.8rem] font-extrabold leading-[1] tracking-[-0.03em]">{person.name}</p>
-              <p className="mt-2.5 text-[0.92rem] font-semibold opacity-90">{person.role}</p>
+              {person.name ? (
+                <>
+                  <p className="font-display text-[1.8rem] font-extrabold leading-[1] tracking-[-0.03em]">{person.name}</p>
+                  <p className="mt-2.5 text-[0.92rem] font-semibold opacity-90">{person.role}</p>
+                </>
+              ) : (
+                <p className="font-display text-[1.8rem] font-extrabold leading-[1] tracking-[-0.03em]">{person.role}</p>
+              )}
             </div>
 
             {/* a soft foil that follows the pointer */}
             <span aria-hidden="true" className="pass-holo pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-70" />
           </div>
 
-          {/* back */}
-          <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.5rem] bg-[#f6f7fb] p-6 text-[#0c1120] shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-2" style={{ background: `var(--${line.id})` }} />
-            <span className="inline-flex w-fit items-center gap-2 rounded-full px-2.5 py-1 text-[0.78rem] font-bold" style={{ background: `var(--${line.id})`, color: onLine }}>
-              <span className="size-1.5 rounded-full" style={{ background: onLine }} />
-              Ask me about
-            </span>
-            <p className="mt-4 font-display text-[1.7rem] font-bold leading-[1.08] tracking-[-0.025em]">{person.askAbout}</p>
-            <p className="mt-auto text-[0.98rem] leading-snug text-[#474f62]">{person.note}</p>
-            <div className="mt-5 flex items-center justify-between border-t border-[#0c1120]/10 pt-3 text-sm font-medium">
-              <span>{person.based}</span>
-              <RotateCcw className="size-4 opacity-70" aria-hidden="true" />
+          {/* back: the whole pass in the person's line colour, their topic big, and a frosted footer with who they are */}
+          <div
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.5rem] p-6 shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+            style={{ background: `var(--${line.id})`, color: onLine }}
+          >
+            {/* light from the top corner */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgb(255_255_255/0.3),transparent_60%)]" />
+
+            <span className="relative font-mono text-[0.64rem] font-bold uppercase tracking-[0.22em] opacity-80">Ask me about</span>
+
+            <p className="relative mt-5 font-display text-[1.75rem] font-extrabold leading-[1.04] tracking-[-0.03em]">{person.askAbout}</p>
+            <p className="relative mt-4 text-[0.95rem] leading-snug opacity-85">
+              <span aria-hidden="true" className="mr-0.5 font-display text-[1.3em] leading-none">&ldquo;</span>
+              {person.note}
+            </p>
+
+            {/* who they are, and the way back to the front */}
+            <div className="relative mt-auto flex items-center justify-between gap-3 rounded-2xl bg-[color-mix(in_oklab,currentColor_12%,transparent)] p-2.5 pr-3 backdrop-blur-md">
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-[#0c1120]" style={{ boxShadow: `0 0 0 2px ${onLine}` }}>
+                  {person.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={person.photo} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
+                  ) : (
+                    <span className="absolute inset-0 flex items-center justify-center text-xs font-bold" style={{ color: `var(--${line.id})` }}>
+                      {person.initials}
+                    </span>
+                  )}
+                </span>
+                <span className="min-w-0 leading-tight">
+                  {person.name && <span className="block text-[0.88rem] font-bold leading-tight">{person.name}</span>}
+                  <span className="mt-0.5 block text-[0.74rem] leading-snug opacity-80">{person.role}</span>
+                </span>
+              </span>
+              {/* a compact round flip control, so names and roles get the room */}
+              <span
+                aria-hidden="true"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full"
+                style={{ background: onLine, color: `var(--${line.id})` }}
+              >
+                <RotateCcw className="size-4 transition-transform duration-500 ease-[var(--ease-out)] group-hover:-rotate-180" strokeWidth={2.6} />
+              </span>
             </div>
           </div>
         </motion.div>
@@ -243,9 +273,11 @@ export function People() {
       </div>
 
       <div ref={bounds} className="relative mt-14 md:mt-20 md:px-[clamp(1rem,4vw,3.5rem)] md:py-8">
-        <ul className="gutter flex snap-x snap-mandatory gap-4 overflow-x-auto pb-6 [scrollbar-width:none] md:mx-auto md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0">
+        {/* on phones the passes scroll sideways, and a scroll row clips whatever hangs below it, so it gets room
+            for the cards' soft shadows (pulled back with a negative margin so the section spacing stays the same) */}
+        <ul className="gutter -mb-16 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 [scrollbar-width:none] md:mx-auto md:mb-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0">
           {people.map((p, i) => (
-            <Pass key={p.name} person={p} index={i} draggable={draggable} bounds={bounds} />
+            <Pass key={p.role} person={p} index={i} draggable={draggable} bounds={bounds} />
           ))}
         </ul>
       </div>

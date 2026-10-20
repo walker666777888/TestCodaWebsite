@@ -5,7 +5,6 @@ import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { gsap, SplitText, useGSAP, onReady, prefersReducedMotion } from "@/lib/gsap";
 import { heroLines, heroStations, roundedPath } from "@/lib/geometry";
 import { MagneticButton } from "./MagneticButton";
-import { Latency } from "./Latency";
 import { StreamField } from "./StreamField";
 import { TubeField } from "./TubeField";
 import { MapField } from "./MapField";
@@ -215,7 +214,7 @@ export function Hero() {
     <section
       ref={root}
       id="top"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-24 lg:block lg:min-h-[max(100svh,720px)]"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-10 lg:block lg:min-h-[max(100svh,720px)] lg:pb-0 lg:pt-24"
     >
       {/* desktop: full-bleed map */}
       <div className="hero-map map-desktop pointer-events-none absolute inset-0 -z-10 hidden lg:block">
@@ -226,12 +225,12 @@ export function Hero() {
         {BACKGROUND !== "map" && <NetworkSvg className="absolute inset-0 h-full w-full" viewBox="0 0 1600 900" mode={BACKGROUND} />}
       </div>
 
-      <div className="hero-copy gutter relative flex flex-col will-change-transform lg:absolute lg:inset-x-0 lg:bottom-[clamp(2rem,6vh,4.5rem)]">
-        <h1 className="hero-title font-display text-balance max-w-[11ch] text-[clamp(3.1rem,11.5vw,5.6rem)] font-extrabold leading-[0.92] tracking-[-0.035em] [font-stretch:85%] lg:max-w-[9.5ch] lg:text-[clamp(4.5rem,8.4vw,9.5rem)]">
+      <div className="hero-copy gutter relative z-10 order-2 -mt-4 flex flex-col will-change-transform lg:absolute lg:inset-x-0 lg:bottom-[clamp(2rem,6vh,4.5rem)] lg:mt-0">
+        <h1 className="hero-title font-display text-balance max-w-[11ch] text-[clamp(2.6rem,10.5vw,4.6rem)] font-extrabold leading-[0.92] tracking-[-0.035em] [font-stretch:85%] lg:max-w-[9.5ch] lg:text-[clamp(4.5rem,8.4vw,9.5rem)]">
           Engineer your unfair advantage.
         </h1>
 
-        <div className="mt-7 flex flex-col gap-7 lg:mt-9 lg:max-w-[46rem] lg:flex-row lg:items-end lg:gap-10">
+        <div className="mt-5 flex flex-col gap-6 lg:mt-9 lg:max-w-[46rem] lg:flex-row lg:items-end lg:gap-10">
           <p className="hero-fade text-pretty max-w-[38ch] text-[1.075rem] leading-relaxed text-ink-2 lg:text-lg">
             We wire technology, design and growth into one network, so every build makes the next one faster, sharper
             and harder to catch.
@@ -251,22 +250,17 @@ export function Hero() {
         </div>
       </div>
 
-      {/* line legend + live latency, desktop */}
-      <div className="hero-fade gutter absolute left-0 top-[13rem] hidden lg:block [@media(max-height:760px)]:!hidden">
-        <Latency />
-      </div>
-
-      {/* mobile + tablet: system codes, then the map under the copy */}
-      <div aria-hidden="true" className="gutter mt-9 flex items-center justify-between font-mono text-[0.7rem] tracking-[0.12em] text-ink-2 lg:hidden">
-        <span>SYS.CORE.INIT</span>
-        <Latency />
-      </div>
-      <div className="hero-map map-mobile pointer-events-none relative mt-4 min-h-[42svh] flex-1 lg:hidden">
+      {/* mobile + tablet: the network is the hero. It opens the page full-bleed under the nav,
+          fades into the ground at both edges, and the copy rises out of its bottom fade. */}
+      <div className="hero-map map-mobile pointer-events-none relative order-1 h-[min(64svh,620px)] min-h-[320px] shrink-0 overflow-hidden lg:hidden [@media(max-height:700px)]:h-[50svh]">
         {BACKGROUND !== "map" && <div className="map-grid absolute inset-0" />}
-        {BACKGROUND === "streams" && <StreamField viewBox={[880, 20, 740, 860]} />}
-        {BACKGROUND === "tubes" && <TubeField viewBox={[880, 20, 740, 860]} />}
-        {BACKGROUND === "map" && <MapField viewBox={[880, 20, 740, 860]} />}
-        {BACKGROUND !== "map" && <NetworkSvg className="absolute inset-0 h-full w-full" viewBox="880 20 740 860" mode={BACKGROUND} />}
+        {BACKGROUND === "streams" && <StreamField viewBox={[800, 40, 760, 820]} />}
+        {BACKGROUND === "tubes" && <TubeField viewBox={[800, 40, 760, 820]} />}
+        {BACKGROUND === "map" && <MapField viewBox={[800, 40, 760, 820]} />}
+        {BACKGROUND !== "map" && <NetworkSvg className="absolute inset-0 h-full w-full" viewBox="800 40 760 820" mode={BACKGROUND} />}
+        {/* keep the nav readable over the tracks, and melt the bottom edge into the copy */}
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[var(--ground)] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--ground)] via-[var(--ground)]/80 to-transparent" />
       </div>
     </section>
   );

@@ -80,7 +80,7 @@ export function Work() {
           transit.
         </h2>
         <p className="max-w-[36ch] text-lg leading-relaxed text-ink-2">
-          New stations are being built along the line. Case studies arrive here soon.
+          The first station is open. More case studies arrive along the line soon.
         </p>
       </div>
 
@@ -91,13 +91,13 @@ export function Work() {
           return (
             <li key={p.slot} className={`work-card group ${layout[i % layout.length]}`}>
               <Tag
-                {...(p.href ? { href: p.href } : {})}
+                {...(p.href ? { href: p.href, target: "_blank", rel: "noopener", "aria-label": `${p.title} case study (opens in a new tab)`, "data-cursor": "Read" } : {})}
                 className="relative flex h-full min-h-[22rem] flex-col overflow-hidden rounded-[1.75rem] border border-rule bg-ground-2 transition-transform duration-500 ease-[var(--ease-out)] md:min-h-0"
               >
                 <div className="work-media hatch absolute inset-0">
                   {p.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    <img src={p.image} alt="" className={`h-full w-full object-cover ${p.imagePos ?? "object-left-top"}`} loading="lazy" />
                   ) : (
                     <PlannedRoute line={p.line} route={plannedRoutes[i % plannedRoutes.length]} />
                   )}
@@ -107,13 +107,13 @@ export function Work() {
                   <div className="rounded-2xl bg-ground/95 px-4 py-3">
                     <p className="flex items-center gap-2 text-xs font-medium text-ink-2">
                       <span className="rounded-full px-2 py-0.5 font-mono text-[0.68rem] font-semibold" style={{ background: `var(--${line.id})`, color: line.onColor === "light" ? "#fff" : "#0c1120" }}>
-                        {line.code} · Planned
+                        {line.code} · {p.href ? "Case study" : "Planned"}
                       </span>
                     </p>
                     <h3 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em]">
                       {p.title} <span className="text-ink-3">· {p.client}</span>
                     </h3>
-                    <p className="mt-1 text-sm text-ink-2">{p.tags.join(" · ")} · {p.year}</p>
+                    <p className="mt-1 text-sm text-ink-2">{[...p.tags, p.year].filter(Boolean).join(" · ")}</p>
                   </div>
                   <span className="hidden size-12 shrink-0 items-center justify-center rounded-full bg-ink text-ground transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-45 sm:inline-flex" aria-hidden="true">
                     <ArrowUpRight className="size-5" />

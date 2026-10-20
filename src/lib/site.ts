@@ -5,7 +5,7 @@ export const site = {
   email: "Connect@citizenofdigitalage.com",
   title: "CODA | Citizen Of Digital Age.",
   description:
-    "CODA builds high-performance digital systems — web platforms, AI integrations, brand & design systems, and growth engineering. We engineer ecosystems that compound, not just websites.",
+    "CODA builds high-performance digital systems — web platforms, AI integrations, full-stack apps, design systems, performance marketing and ecommerce growth. We engineer ecosystems that compound, not just websites.",
   share:
     "We build high-performance digital ecosystems — web platforms, AI products, design systems, and growth engines. System-first. Built to compound.",
 };
@@ -52,8 +52,17 @@ export const lines: Line[] = [
     photo: "1677442135703-1787eea5ce01",
   },
   {
-    id: "l3",
+    id: "l6",
     code: "L3",
+    name: "Full-Stack Apps",
+    pitch: "Products and SaaS from first commit to the millionth user.",
+    stops: ["Product & SaaS", "APIs & data", "Auth & payments", "Cloud & DevOps"],
+    onColor: "dark",
+    photo: "1551650975-87deedd944c3",
+  },
+  {
+    id: "l3",
+    code: "L4",
     name: "Design Systems",
     pitch: "One source of truth from Figma to production, built to scale with you.",
     stops: ["Tokens & theming", "Component libraries", "Living docs", "Figma to code"],
@@ -62,30 +71,21 @@ export const lines: Line[] = [
   },
   {
     id: "l4",
-    code: "L4",
-    name: "Brand Identity",
-    pitch: "Identities with a point of view, designed to move as well as they look.",
-    stops: ["Strategy & naming", "Visual identity", "Motion language", "Guidelines"],
+    code: "L5",
+    name: "Performance Marketing",
+    pitch: "Paid growth run like an engineering system: every spend tracked, every ad tested.",
+    stops: ["Paid social & search", "Funnels & landing pages", "Creative testing", "Attribution & ROAS"],
     onColor: "dark",
     photo: "1716471330463-f475b00f0506",
   },
   {
     id: "l5",
-    code: "L5",
-    name: "SEO & Growth",
-    pitch: "Growth engineered like software: measured, tested, compounding.",
-    stops: ["Technical SEO", "Analytics", "Experimentation", "Conversion"],
+    code: "L6",
+    name: "Ecommerce & Growth",
+    pitch: "Stores built to sell, then grown like software: measured, tested, compounding.",
+    stops: ["Storefronts & checkout", "Technical SEO", "Analytics", "Conversion"],
     onColor: "dark",
     photo: "1551288049-bebda4e38f71",
-  },
-  {
-    id: "l6",
-    code: "L6",
-    name: "Full-Stack Apps",
-    pitch: "Products and SaaS from first commit to the millionth user.",
-    stops: ["Product & SaaS", "APIs & data", "Auth & payments", "Cloud & DevOps"],
-    onColor: "dark",
-    photo: "1551650975-87deedd944c3",
   },
 ];
 
@@ -139,19 +139,21 @@ export type Project = {
   line: LineId;
   tags: string[];
   image?: string;
+  /** which part of a wide screenshot a tile shows when it crops it: Tailwind object-position, default left-top */
+  imagePos?: string;
   href?: string;
 };
 
 export const projects: Project[] = [
-  { slot: "01", title: "Project title", client: "Client name", year: "2026", line: "l1", tags: ["Web Platform", "Design System"] },
-  { slot: "02", title: "Project title", client: "Client name", year: "2026", line: "l2", tags: ["AI Integration"] },
-  { slot: "03", title: "Project title", client: "Client name", year: "2026", line: "l4", tags: ["Brand Identity", "Motion"] },
-  { slot: "04", title: "Project title", client: "Client name", year: "2026", line: "l6", tags: ["Full-Stack", "SaaS"] },
+  { slot: "01", title: "TARI Ethics", client: "TARI", year: "", line: "l6", tags: ["Product design", "Full-stack", "Security"], image: "/work/tari/dashboard.webp", href: "/work/tari-ethics" },
+  { slot: "02", title: "Folio OS", client: "FITT, IIT Delhi", year: "", line: "l1", tags: ["Portfolio intelligence", "Product design", "Full-stack"], image: "/work/folio/directory.webp", href: "/work/folio-os" },
+  { slot: "03", title: "Swastik Clinic Assistant", client: "Swastik Medical Centre", year: "", line: "l6", tags: ["Healthcare AI", "Conversational UI", "Next.js"], image: "/work/swastik/landing.webp", imagePos: "object-[50%_60%]", href: "/work/swastik-clinic-assistant" },
+  { slot: "04", title: "Dr. Nikhil Agarwal", client: "FITT, IIT Delhi", year: "", line: "l3", tags: ["Personal brand", "Headless CMS", "Next.js"], image: "/work/nikhil/hero.webp", href: "/work/dr-nikhil-agarwal" },
 ];
 
 /**
- * PEOPLE — SAMPLE PROFILES. Replace names, roles, bios and photos with the real team.
- * The photos are placeholder Unsplash portraits (free licence), not CODA people.
+ * PEOPLE — the CODA team. Photos live in public/team/.
+ * The "Ask me about" and note lines are placeholder copy to replace with each person's own.
  */
 export type Person = {
   name: string;
@@ -166,10 +168,12 @@ export type Person = {
 };
 
 export const people: Person[] = [
-  { name: "Alex Rivera", role: "Founder & CEO", line: "l1", initials: "AR", based: "Remote", askAbout: "Turning a messy roadmap into a system", note: "Ships strategy as working prototypes.", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=640&h=900&fit=crop&crop=faces&auto=format&q=80" },
-  { name: "Sam Okafor", role: "Co-founder & CTO", line: "l6", initials: "SO", based: "Remote", askAbout: "Architecture that survives growth", note: "Has opinions about your database indexes.", photo: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=640&h=900&fit=crop&crop=faces&auto=format&q=80" },
-  { name: "Mira Chen", role: "Design Director", line: "l3", initials: "MC", based: "Remote", askAbout: "Design systems that people actually use", note: "Will redesign the menu at dinner.", photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=640&h=900&fit=crop&crop=faces&auto=format&q=80" },
-  { name: "Noor Haddad", role: "AI Lead", line: "l2", initials: "NH", based: "Remote", askAbout: "Putting LLMs into real workflows", note: "Evaluates models like a food critic.", photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=640&h=900&fit=crop&crop=faces&auto=format&q=80" },
-  { name: "Jordan Patel", role: "Head of Growth", line: "l5", initials: "JP", based: "Remote", askAbout: "Experiments that move revenue", note: "A/B tests their morning coffee.", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=640&h=900&fit=crop&crop=faces&auto=format&q=80" },
-  { name: "Leo Varga", role: "Brand & Motion", line: "l4", initials: "LV", based: "Remote", askAbout: "Identities that move", note: "Animates everything, including slides.", photo: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=640&h=900&fit=crop&crop=faces&auto=format&q=80" },
+  { name: "Rishabh", role: "Co-founder & CTO", line: "l6", initials: "R", based: "Remote", askAbout: "Architecture that survives growth", note: "Has opinions about your database indexes.", photo: "/team/rishabh.jpg" },
+  { name: "Osho Bhardwaj", role: "Co-founder & CBO", line: "l1", initials: "OB", based: "Remote", askAbout: "Turning ideas into a business that scales", note: "Ships strategy as working prototypes.", photo: "/team/osho-bhardwaj.jpg" },
+  { name: "Ashish", role: "Lead, Marketing", line: "l5", initials: "A", based: "Remote", askAbout: "Campaigns that move revenue", note: "A/B tests their morning coffee.", photo: "/team/ashish.jpg" },
+  { name: "Walker", role: "UI/UX Design Lead", line: "l4", initials: "W", based: "Remote", askAbout: "Design systems that people actually use", note: "Will redesign the menu at dinner.", photo: "/team/walker.jpg" },
+  { name: "Awanish Singh", role: "Lead, Backend Engineering", line: "l6", initials: "AS", based: "Remote", askAbout: "Services built to last", note: "Deploys on Fridays, fearlessly.", photo: "/team/awanish-singh.jpg" },
+  { name: "Sakshi Chauhan", role: "Lead, Front End Engineering", line: "l2", initials: "SC", based: "Remote", askAbout: "Interfaces that feel instant", note: "Counts every millisecond of paint.", photo: "/team/sakshi-chauhan.jpg" },
+  { name: "Tanishqa Bhardwaj", role: "HR Head", line: "l2", initials: "TB", based: "Remote", askAbout: "Finding and growing the people who build", note: "Knows everyone's coffee order.", photo: "/team/tanishqa-bhardwaj.jpg" },
+  { name: "Dhananjay Chauhan", role: "Accounts Executive", line: "l3", initials: "DC", based: "Remote", askAbout: "Keeping every project on track and on time", note: "Remembers every client's launch date.", photo: "/team/dhananjay-chauhan.jpg" },
 ];

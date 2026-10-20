@@ -17,7 +17,7 @@ const PROGRESS = `linear-gradient(90deg, ${lines.map((l, i) => `var(--${l.id}) $
  * A coloured pill glides to whatever you hover and rests on the section you're in;
  * a six-line progress bar runs along the capsule's base.
  */
-export function Nav() {
+export function Nav({ base = "" }: { base?: string } = {}) {
   const [scrolled, setScrolled] = useState(false);
   // the ride is complete: the progress line has reached the end of the page
   const [arrived, setArrived] = useState(false);
@@ -129,7 +129,7 @@ export function Nav() {
           }`}
         >
           {/* logo: the full stop hops on hover */}
-          <a href="#top" className="group flex items-baseline font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:85%]" aria-label={`${site.name}, back to top`}>
+          <a href={`${base}#top`} className="group flex items-baseline font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:85%]" aria-label={`${site.name}, back to top`}>
             CODA
             <span ref={dot} className="ml-[0.04em] inline-block size-[0.24em] rounded-full bg-l2 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-[0.35em]" aria-hidden="true" />
           </a>
@@ -149,7 +149,7 @@ export function Nav() {
                     />
                   )}
                   <a
-                    href={item.href}
+                    href={`${base}${item.href}`}
                     onMouseEnter={() => setHover(i)}
                     onFocus={() => setHover(i)}
                     onBlur={() => setHover(null)}
@@ -245,7 +245,7 @@ export function Nav() {
                   className="border-b border-rule"
                 >
                   <a
-                    href={item.href}
+                    href={`${base}${item.href}`}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-4 py-4 font-display text-[2.6rem] font-bold leading-none tracking-[-0.02em]"
                   >
