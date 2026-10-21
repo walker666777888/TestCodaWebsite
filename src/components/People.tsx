@@ -6,53 +6,29 @@ import { Hand, RotateCcw } from "lucide-react";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { lines, people, type Person } from "@/lib/site";
 
-// passes stack within the People section's own layer (isolate), so they can never cover the navbar
-let topZ = 1;
-
-const tilt = [-3, 2, -1.5, 2.5, -2, 1.5];
-const lift = [0, 0.75, -0.5, 0.5, 0.75, -0.25];
-
-function Pass({ person, index, draggable, bounds }: { person: Person; index: number; draggable: boolean; bounds: React.RefObject<HTMLDivElement | null> }) {
+function Pass({ person, hover }: { person: Person; hover: boolean }) {
   const [flipped, setFlipped] = useState(false);
-  const [z, setZ] = useState(0);
-  const dragged = useRef(false);
   const reduce = useReducedMotion();
   const line = lines.find((l) => l.id === person.line)!;
   const onLine = line.onColor === "light" ? "#ffffff" : "#0c1120";
 
   return (
-    <motion.li
-      className="relative w-[min(78vw,19rem)] shrink-0 snap-center md:w-[17.5rem] lg:w-[18.5rem]"
-      style={{ zIndex: z, rotate: draggable && !reduce ? tilt[index] : 0, marginTop: draggable ? `${lift[index]}rem` : 0 }}
-      drag={draggable}
-      dragConstraints={bounds}
-      dragElastic={0.35}
-      dragSnapToOrigin
-      dragTransition={{ bounceStiffness: 320, bounceDamping: 16 }}
-      whileDrag={{ scale: 1.08, rotate: 0, cursor: "grabbing" }}
-      // hover lifts and straightens the pass rather than scaling it: a scaled 3D card gets stretched
-      // from its normal-size picture and goes soft, a lift keeps the photo and name sharp
-      whileHover={draggable && !reduce ? { y: -10, rotate: 0 } : undefined}
-      onDragStart={() => {
-        dragged.current = true;
-        setZ(++topZ); // the last pass touched sits on top, but only within this section
-      }}
-      onDragEnd={() => setTimeout(() => (dragged.current = false), 60)}
-      transition={{ type: "spring", stiffness: 300, damping: 22 }}
-    >
+    <li className="relative w-[min(78vw,19rem)] shrink-0 snap-center md:w-[17.5rem] lg:w-[18.5rem]">
       <button
         type="button"
-        onClick={() => !dragged.current && setFlipped((f) => !f)}
+        onClick={() => !hover && setFlipped((f) => !f)}
+        // on a mouse the pass flips as you rest on it and flips back as you leave; touch taps instead
+        onPointerEnter={(e) => hover && e.pointerType === "mouse" && setFlipped(true)}
+        onPointerLeave={(e) => hover && e.pointerType === "mouse" && setFlipped(false)}
         onPointerMove={(e) => {
           // the foil follows the pointer
           const r = e.currentTarget.getBoundingClientRect();
           e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
           e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
         }}
-        data-cursor={draggable ? "Flip" : undefined}
         aria-pressed={flipped}
         aria-label={`${person.name ? `${person.name}, ` : ""}${person.role}. ${flipped ? "Showing details. Press to see the front." : "Press to see more."}`}
-        className={`group block w-full text-left [perspective:1200px] ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className="group block w-full text-left [perspective:1200px]"
       >
         <motion.div
           className="relative aspect-[5/7] w-full [transform-style:preserve-3d]"
@@ -72,13 +48,7 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
                   alt=""
                   loading="lazy"
                   draggable={false}
-                  className="absolute inset-0 h-full w-full object-cover grayscale-[40%] transition-[transform,filter] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.05] group-hover:grayscale-0"
-                />
-                {/* a wash of their line colour that lifts on hover */}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 opacity-30 mix-blend-multiply transition-opacity duration-700 group-hover:opacity-0"
-                  style={{ background: `var(--${line.id})` }}
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </>
             ) : (
@@ -133,15 +103,15 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
             <span className="relative font-mono text-[0.64rem] font-bold uppercase tracking-[0.22em] opacity-80">Ask me about</span>
 
             <p className="relative mt-5 font-display text-[1.75rem] font-extrabold leading-[1.04] tracking-[-0.03em]">{person.askAbout}</p>
-            <p className="relative mt-4 text-[0.95rem] leading-snug opacity-85">
+            <p className="relative mt-4 text-[1rem] leading-snug opacity-90">
               <span aria-hidden="true" className="mr-0.5 font-display text-[1.3em] leading-none">&ldquo;</span>
               {person.note}
             </p>
 
             {/* who they are, and the way back to the front */}
-            <div className="relative mt-auto flex items-center justify-between gap-3 rounded-2xl bg-[color-mix(in_oklab,currentColor_12%,transparent)] p-2.5 pr-3 backdrop-blur-md">
-              <span className="flex min-w-0 items-center gap-2.5">
-                <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-[#0c1120]" style={{ boxShadow: `0 0 0 2px ${onLine}` }}>
+            <div className="relative mt-auto flex items-center justify-between gap-3 rounded-full bg-[color-mix(in_oklab,currentColor_12%,transparent)] p-2 backdrop-blur-md">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-[#0c1120]" style={{ boxShadow: `0 0 0 2px ${onLine}` }}>
                   {person.photo ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={person.photo} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
@@ -152,14 +122,14 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
                   )}
                 </span>
                 <span className="min-w-0 leading-tight">
-                  {person.name && <span className="block text-[0.88rem] font-bold leading-tight">{person.name}</span>}
-                  <span className="mt-0.5 block text-[0.74rem] leading-snug opacity-80">{person.role}</span>
+                  {person.name && <span className="block truncate text-[0.85rem] font-bold leading-tight">{person.name}</span>}
+                  <span className="mt-0.5 block truncate text-[0.7rem] leading-snug tracking-tight opacity-80">{person.role}</span>
                 </span>
               </span>
               {/* a compact round flip control, so names and roles get the room */}
               <span
                 aria-hidden="true"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-full"
                 style={{ background: onLine, color: `var(--${line.id})` }}
               >
                 <RotateCcw className="size-4 transition-transform duration-500 ease-[var(--ease-out)] group-hover:-rotate-180" strokeWidth={2.6} />
@@ -168,14 +138,13 @@ function Pass({ person, index, draggable, bounds }: { person: Person; index: num
           </div>
         </motion.div>
       </button>
-    </motion.li>
+    </li>
   );
 }
 
 export function People() {
-  const bounds = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const [draggable, setDraggable] = useState(false);
+  const [hover, setHover] = useState(false);
 
   // the heading is a crowd: letters arrive from below in random order, each wearing a line colour
   // before settling, and a stadium wave follows the pointer across them
@@ -249,7 +218,7 @@ export function People() {
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine) and (min-width: 768px)");
-    const set = () => setDraggable(mq.matches);
+    const set = () => setHover(mq.matches);
     set();
     mq.addEventListener("change", set);
     return () => mq.removeEventListener("change", set);
@@ -267,17 +236,17 @@ export function People() {
           </p>
           <p className="mt-4 flex items-center gap-2 text-sm font-medium opacity-70">
             <Hand className="size-4" aria-hidden="true" />
-            {draggable ? "Throw a pass, it springs back. Click one to flip it." : "Swipe through. Tap a pass to flip it."}
+            {hover ? "Rest on a pass to flip it." : "Swipe through. Tap a pass to flip it."}
           </p>
         </div>
       </div>
 
-      <div ref={bounds} className="relative mt-14 md:mt-20 md:px-[clamp(1rem,4vw,3.5rem)] md:py-8">
+      <div className="relative mt-14 md:mt-20 md:px-[clamp(1rem,4vw,3.5rem)] md:py-8">
         {/* on phones the passes scroll sideways, and a scroll row clips whatever hangs below it, so it gets room
             for the cards' soft shadows (pulled back with a negative margin so the section spacing stays the same) */}
         <ul className="gutter -mb-16 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 [scrollbar-width:none] md:mx-auto md:mb-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0">
-          {people.map((p, i) => (
-            <Pass key={p.role} person={p} index={i} draggable={draggable} bounds={bounds} />
+          {people.map((p) => (
+            <Pass key={p.role} person={p} hover={hover} />
           ))}
         </ul>
       </div>

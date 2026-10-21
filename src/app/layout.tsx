@@ -58,7 +58,7 @@ export const viewport: Viewport = {
 };
 
 // Sets the theme before first paint so there is no flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('coda-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('coda-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}try{var n=performance.getEntriesByType('navigation')[0];if(sessionStorage.getItem('coda-booted')==='1'&&!(n&&n.type==='reload'))document.documentElement.dataset.booted='1'}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

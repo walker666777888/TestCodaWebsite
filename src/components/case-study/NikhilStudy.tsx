@@ -8,7 +8,12 @@ import { lines } from "@/lib/site";
 import { nikhil, type Shot } from "@/lib/caseStudies";
 import { SmoothScroll } from "../SmoothScroll";
 import { Cursor } from "../Cursor";
-import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady } from "./shared";
+import { ContactModal } from "../ContactModal";
+import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady, heroTheme, bandTheme, HeroFacts } from "./shared";
+import { CaseBackdrop } from "./CaseBackdrop";
+
+/** the one line colour this case study wears, matching its tile on the Work grid */
+const PAGE = lines.find((l) => l.id === "l3")!;
 
 const chapters = [
   { id: "overview", label: "Overview" },
@@ -38,9 +43,9 @@ export function NikhilStudy() {
       const split = SplitText.create(q(".cs-title"), { type: "words,chars", mask: "chars" });
       gsap
         .timeline({ delay: 0.15 })
-        .from(split.chars, { yPercent: 110, duration: 1.1, stagger: 0.03, ease: "expo.out" })
-        .from(q(".cs-hero-fade"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.35)
-        .from(q(".cs-hero-shot"), { y: 80, opacity: 0, duration: 1.2 }, 0.5);
+        .from(split.chars, { yPercent: 135, duration: 1.1, stagger: 0.03, ease: "expo.out" })
+        .fromTo(q(".cs-hero-fade"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, 0.35)
+        .fromTo(q(".cs-hero-shot"), { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2 }, 0.5);
       gsap.fromTo(
         q(".cs-hero-tilt"),
         { rotateX: 16, scale: 0.94 },
@@ -112,22 +117,23 @@ export function NikhilStudy() {
     <div ref={root} className="relative">
       <SmoothScroll />
       <Cursor />
+      <ContactModal />
       <Lightbox shot={open} onClose={() => setOpen(null)} />
       <CaseBar name={nikhil.short} number={nikhil.number} chapters={chapters} idx={idx} barRef={bar} />
 
       <main id="main">
         {/* ---------- hero ---------- */}
-        <section className="gutter relative overflow-hidden pb-[clamp(3rem,8vw,6rem)] pt-32 sm:pt-40">
-          <div aria-hidden="true" className="map-grid pointer-events-none absolute inset-0 opacity-60" />
+        <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l3)", "light") }}>
+          <CaseBackdrop />
           <div className="relative mx-auto max-w-[80rem]">
             <a href="/#work" className="cs-hero-fade inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-4" /> All work
             </a>
-            <p className="cs-hero-fade mt-8 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
-              <span className="rounded-full px-2.5 py-1 text-white" style={{ background: "var(--l3)" }}>Case study {nikhil.number}</span>
+            <p className="cs-hero-fade mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
+              <span className="rounded-full border-2 border-current px-2.5 py-1">Case study {nikhil.number}</span>
               {nikhil.subtitle}
             </p>
-            <h1 className="cs-title mt-6 font-display text-[clamp(3.4rem,11.5vw,10rem)] font-extrabold leading-[0.9] tracking-[-0.045em] [font-stretch:85%]">
+            <h1 className="cs-title mt-3 -mb-[0.11em] font-display text-[clamp(3.4rem,11.5vw,10rem)] font-extrabold leading-[1.12] tracking-[-0.045em] [font-stretch:85%]">
               {nikhil.name}
             </h1>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
@@ -142,33 +148,26 @@ export function NikhilStudy() {
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
-              <dl className="cs-hero-fade grid grid-cols-1 gap-x-8 gap-y-5 border-t border-rule pt-6 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
-                {nikhil.facts.map((x, i) => (
-                  <div key={x.label} className={i === 0 ? "sm:col-span-2" : ""}>
-                    <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ink-3">{x.label}</dt>
-                    <dd className="mt-1.5 text-[0.98rem] leading-snug">{x.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <HeroFacts facts={nikhil.facts} />
             </div>
           </div>
 
-          <div className="cs-hero-shot relative mx-auto mt-[clamp(3rem,7vw,5.5rem)] max-w-[56rem] [perspective:1600px]">
+          <div className="cs-hero-shot relative mx-auto mt-[clamp(2rem,4vw,3.5rem)] max-w-[56rem] [perspective:1600px]">
             <div className="cs-hero-tilt origin-bottom">
-              <Frame shot={s.hero} onOpen={setOpen} label="drnikhilagarwal.com" />
+              <Frame priority shot={s.hero} onOpen={setOpen} label="drnikhilagarwal.com" />
             </div>
           </div>
         </section>
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* overview */}
-          <section id="overview" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="overview" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="01">Overview</Eyebrow>
             <H2>A public record, scattered across the internet.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{nikhil.overview}</p>
             <ul className="mt-10 flex flex-wrap gap-3">
-              {nikhil.scattered.map((x, i) => (
-                <li key={x} className="nk-scatter rounded-full border-2 px-5 py-2.5 font-display text-[1.15rem] font-bold tracking-[-0.01em]" style={{ borderColor: `var(--${lines[i].id})` }}>
+              {nikhil.scattered.map((x) => (
+                <li key={x} className="nk-scatter rounded-full border-2 px-5 py-2.5 font-display text-[1.15rem] font-bold tracking-[-0.01em]" style={{ borderColor: `var(--${PAGE.id})` }}>
                   {x}
                 </li>
               ))}
@@ -176,14 +175,14 @@ export function NikhilStudy() {
           </section>
 
           {/* problem */}
-          <section id="problem" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="problem" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="02">The problem</Eyebrow>
             <H2>The usual fix ages quickly.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{nikhil.problem.intro}</p>
             <ol className="mt-12 grid gap-4 sm:grid-cols-2">
               {nikhil.problem.issues.map((p, i) => (
                 <li key={p.title} className="cs-reveal relative overflow-hidden rounded-[1.4rem] border border-rule bg-card p-6">
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${lines[i].id})` }} />
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${PAGE.id})` }} />
                   <span className="font-mono text-xs font-semibold text-ink-3">0{i + 1}</span>
                   <h3 className="mt-2 font-display text-[1.45rem] font-bold tracking-[-0.02em]">{p.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
@@ -194,7 +193,7 @@ export function NikhilStudy() {
         </div>
 
         {/* approach: a CODA line-colour band */}
-        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(5rem,10vw,9rem)] text-white" style={{ background: "var(--l3)" }}>
+        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(4rem,8vw,7rem)] text-white" style={{ background: "var(--l3)" }}>
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.22),transparent_60%)]" />
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-2">
             {lines.map((l) => (
@@ -210,7 +209,7 @@ export function NikhilStudy() {
               Design. Build. Secure. Host.
             </h2>
             <div className="cs-reveal mt-12 grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-              <div role="tablist" aria-label="Approach" className="grid grid-cols-4 gap-2 lg:grid-cols-1">
+              <div role="tablist" aria-label="Approach" className="grid grid-cols-4 content-start gap-2 lg:grid-cols-1 lg:self-start">
                 {nikhil.steps.map((x, i) => (
                   <button
                     key={x.key}
@@ -246,7 +245,7 @@ export function NikhilStudy() {
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* the studio */}
-          <section id="studio" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="studio" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="04">The studio</Eyebrow>
             <H2>Paste a link. The rest fills itself in.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">
@@ -277,7 +276,7 @@ export function NikhilStudy() {
                     </div>
                   ))}
                 </dl>
-                <p className="nk-done mt-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-[#0c1120]" style={{ background: "var(--l6)" }}>
+                <p className="nk-done mt-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white" style={{ background: "var(--l3)" }}>
                   <Check className="size-4" strokeWidth={3} aria-hidden="true" /> Published in under a minute
                 </p>
               </div>
@@ -299,7 +298,7 @@ export function NikhilStudy() {
           </section>
 
           {/* the site: the whole page scrolls inside a frame */}
-          <section id="site" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="site" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="05">The site</Eyebrow>
             <H2>Six pages, one clear voice.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">
@@ -310,7 +309,7 @@ export function NikhilStudy() {
               <ol className="order-2 grid gap-1 lg:order-1">
                 {nikhil.pages.map((p, i) => (
                   <li key={p.title} className="cs-reveal flex gap-4 border-b border-rule py-5">
-                    <span className="mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-bold text-[#0c1120]" style={{ background: `var(--${lines[i].id})` }}>
+                    <span className="mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-bold text-[#0c1120]" style={{ background: `var(--${PAGE.id})` }}>
                       {i + 1}
                     </span>
                     <span>
@@ -339,7 +338,7 @@ export function NikhilStudy() {
         </div>
 
         {/* outcome: a dark band */}
-        <section id="outcome" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(5rem,10vw,9rem)] text-ground">
+        <section id="outcome" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(4rem,8vw,7rem)] text-ground" style={bandTheme("var(--l3)", "light")}>
           <div className="gutter mx-auto max-w-[80rem]">
             <p className="cs-reveal font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-70">06 · Outcome</p>
             <h2 className="cs-reveal mt-5 max-w-[16ch] font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.035em] [font-stretch:85%]">
@@ -350,8 +349,8 @@ export function NikhilStudy() {
               <div className="cs-reveal">
                 <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.18em] opacity-60">Everything in one clean place, for</p>
                 <ul className="mt-4 flex flex-wrap gap-2">
-                  {nikhil.audience.map((a, i) => (
-                    <li key={a} className="rounded-full px-4 py-2 font-semibold text-[#0c1120]" style={{ background: `var(--${lines[i].id})`, color: lines[i].onColor === "light" ? "#fff" : "#0c1120" }}>
+                  {nikhil.audience.map((a) => (
+                    <li key={a} className="rounded-full px-4 py-2 font-semibold text-[#0c1120]" style={{ background: "var(--ground)", color: "var(--ink)" }}>
                       {a}
                     </li>
                   ))}
@@ -359,13 +358,13 @@ export function NikhilStudy() {
               </div>
               <ul className="cs-reveal grid gap-px overflow-hidden rounded-[1.4rem] bg-ground/10">
                 <li className="grid grid-cols-2 bg-ink px-5 py-3 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] opacity-90">
-                  <span style={{ color: "var(--l6)" }}>This site</span>
+                  <span style={{ color: "var(--ground)" }}>This site</span>
                   <span className="opacity-60">The WordPress route</span>
                 </li>
                 {nikhil.versus.map((v) => (
                   <li key={v.us} className="grid grid-cols-2 gap-4 bg-ink px-5 py-4">
                     <span className="flex gap-2 font-medium">
-                      <Check className="mt-1 size-4 shrink-0" strokeWidth={3} style={{ color: "var(--l6)" }} aria-hidden="true" />
+                      <Check className="mt-1 size-4 shrink-0" strokeWidth={3} style={{ color: "var(--ground)" }} aria-hidden="true" />
                       {v.us}
                     </span>
                     <span className="flex gap-2 opacity-60">
@@ -412,7 +411,7 @@ export function NikhilStudy() {
               Need a brand you can run yourself?
             </h2>
             <div className="cs-reveal relative mt-10 flex flex-wrap items-center gap-4">
-              <a href="/#contact" className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
+              <a href="/#contact" data-open-contact className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
                 Start a project
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-signal-ink text-signal">
                   <ArrowUpRight className="size-5" />

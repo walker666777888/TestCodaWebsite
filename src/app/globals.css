@@ -13,6 +13,12 @@
   --rule: rgb(12 17 32 / 0.12);
   --rule-strong: rgb(12 17 32 / 0.22);
   --station: #ffffff;
+  --p-ink: var(--ink);
+  --p-ink-2: var(--ink-2);
+  --p-ink-3: var(--ink-3);
+  --p-rule: var(--rule);
+  --p-rule-strong: var(--rule-strong);
+  --p-ground: var(--ground);
 
   /* the six lines */
   --l1: #2b59ff; /* web platforms */
@@ -43,6 +49,12 @@
   --rule: rgb(238 241 247 / 0.1);
   --rule-strong: rgb(238 241 247 / 0.2);
   --station: #090c17;
+  --p-ink: var(--ink);
+  --p-ink-2: var(--ink-2);
+  --p-ink-3: var(--ink-3);
+  --p-rule: var(--rule);
+  --p-rule-strong: var(--rule-strong);
+  --p-ground: var(--ground);
 
   --danger: #ff7a5c;
 
@@ -115,6 +127,12 @@ body {
   outline: 2px solid var(--l1);
   outline-offset: 3px;
   border-radius: 6px;
+}
+/* tabs show the keyboard focus as a soft glow, not a hard ring, and keep their own rounded corners */
+[role="tab"]:focus-visible {
+  outline: none;
+  border-radius: inherit;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--l1) 20%, transparent);
 }
 /* inputs inside a popover that already shows it's active */
 .focus-quiet:focus-visible {
@@ -390,6 +408,23 @@ html.has-cursor :is(input, textarea, [contenteditable="true"]) {
   background: var(--dot);
   transform: scale(1.12);
 }
+
+/* a stage reads muted until the line reaches it, then comes up to full strength */
+.cs-life-text {
+  opacity: 0.38;
+  transform: translateY(6px);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+.cs-life-text.is-on {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-life-text {
+    opacity: 1;
+    transform: none;
+  }
+}
 /* hatch used by unbuilt stations (work placeholders) */
 .hatch {
   background-image: repeating-linear-gradient(
@@ -411,6 +446,40 @@ html.has-cursor :is(input, textarea, [contenteditable="true"]) {
 /* marquee keeps running on the compositor */
 .marquee-track {
   will-change: transform;
+}
+
+/* case studies: what animates in stays hidden until the page is ready, so the page never shows once and then plays its entrance again */
+html:not([data-ready="true"]) :is(.cs-reveal, .cs-hero-fade, .cs-hero-shot, .cs-title, .cb-route, .cb-pulse) {
+  opacity: 0;
+}
+
+/* a screenshot frame inside a colour hero keeps the normal page colours */
+.cs-frame {
+  --ink: var(--p-ink);
+  --ink-2: var(--p-ink-2);
+  --ink-3: var(--p-ink-3);
+  --rule: var(--p-rule);
+  --rule-strong: var(--p-rule-strong);
+  --ground: var(--p-ground);
+  color: var(--p-ink);
+}
+
+/* the title reveal clips each letter in a box; give the box room so descenders, ascenders and wide capitals are never cut, without moving the layout */
+.cs-title [style*="overflow: clip"] {
+  padding: 0.2em 0.1em;
+  margin: -0.2em -0.1em;
+}
+
+/* case studies on a phone: a grid item may shrink below its content, so a wide screenshot or line never pushes the page sideways */
+main .grid > *,
+.cs-frame {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* a visitor who has already seen the opening never sees the loading screen again this visit, not even for a frame */
+html[data-booted] [aria-label="Loading CODA"] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

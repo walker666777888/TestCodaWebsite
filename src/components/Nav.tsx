@@ -8,7 +8,7 @@ import { lines, nav, site } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 
 // each section owns a line colour (the same mapping the route rail uses)
-const navColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l6)"];
+const navColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--l6)"];
 const WASH = `linear-gradient(90deg, ${lines.map((l) => `var(--${l.id})`).join(", ")})`;
 const PROGRESS = `linear-gradient(90deg, ${lines.map((l, i) => `var(--${l.id}) ${(i / lines.length) * 100}% ${((i + 1) / lines.length) * 100}%`).join(", ")})`;
 

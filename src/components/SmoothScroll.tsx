@@ -50,5 +50,58 @@ export function SmoothScroll() {
     };
   }, []);
 
+  // coming back to the home page (browser Back, or a link from a case study) returns to where the visitor was.
+  // The browser's own restore fires before the pinned sections have added their spacing, so it lands in the wrong
+  // section; instead the position is saved on the way out and re-applied once the page has laid itself out.
+  useEffect(() => {
+    if (location.pathname !== "/") return;
+    const KEY = "coda-home-y";
+    try {
+      history.scrollRestoration = "manual";
+    } catch {}
+    const save = () => {
+      try {
+        sessionStorage.setItem(KEY, String(Math.round(window.scrollY)));
+      } catch {}
+    };
+    window.addEventListener("pagehide", save);
+
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    let y = 0;
+    try {
+      y = Number(sessionStorage.getItem(KEY)) || 0;
+    } catch {}
+    const timers: number[] = [];
+    // a link like /#work has the same problem: the browser jumps to the section before the pinned sections above it
+    // have added their spacing, and lands in the wrong place. Find the section again once the page has settled.
+    const hash = location.hash.length > 1 ? location.hash : "";
+    const toHash = nav?.type !== "back_forward" && !!hash;
+    if ((nav?.type === "back_forward" && y > 0) || toHash) {
+      const go = () => {
+        ScrollTrigger.refresh();
+        let to = y;
+        if (toHash) {
+          const el = document.querySelector<HTMLElement>(hash);
+          if (!el) return;
+          to = Math.round(el.getBoundingClientRect().top + window.scrollY);
+        }
+        if (window.__lenis) window.__lenis.scrollTo(to, { immediate: true, force: true });
+        else window.scrollTo(0, to);
+      };
+      timers.push(window.setTimeout(go, 120), window.setTimeout(go, 700), window.setTimeout(go, 1600));
+      // the moment the visitor scrolls themselves, stop putting them back
+      const yield_ = () => timers.forEach((t) => window.clearTimeout(t));
+      for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, yield_, { once: true, passive: true });
+    }
+
+    return () => {
+      window.removeEventListener("pagehide", save);
+      timers.forEach((t) => window.clearTimeout(t));
+      try {
+        history.scrollRestoration = "auto";
+      } catch {}
+    };
+  }, []);
+
   return null;
 }

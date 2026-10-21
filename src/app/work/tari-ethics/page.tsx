@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Archivo, JetBrains_Mono, Public_Sans } from "next/font/google";
 import { CaseStudy } from "@/components/case-study/CaseStudy";
 import { tari } from "@/lib/caseStudies";
-
-// TARI's own typefaces, used only where the case study shows its design system
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
-const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   title: `${tari.name} case study · CODA`,
@@ -19,9 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function TariEthicsPage() {
-  return (
-    <div className={`${archivo.variable} ${publicSans.variable} ${jetbrains.variable}`}>
-      <CaseStudy />
-    </div>
-  );
+  return <CaseStudy />;
 }
