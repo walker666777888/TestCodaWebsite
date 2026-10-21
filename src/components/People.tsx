@@ -244,7 +244,7 @@ export function People() {
       <div className="relative mt-14 md:mt-20 md:px-[clamp(1rem,4vw,3.5rem)] md:py-8">
         {/* on phones the passes scroll sideways, and a scroll row clips whatever hangs below it, so it gets room
             for the cards' soft shadows (pulled back with a negative margin so the section spacing stays the same) */}
-        <ul className="gutter -mb-16 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 [scrollbar-width:none] md:mx-auto md:mb-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0">
+        <ul className="gutter -mb-16 -mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 pt-10 [scrollbar-width:none] md:mx-auto md:mb-0 md:mt-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0 md:pt-0">
           {people.map((p) => (
             <Pass key={p.role} person={p} hover={hover} />
           ))}

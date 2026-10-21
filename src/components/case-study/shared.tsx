@@ -20,7 +20,8 @@ export function heroTheme(bg: string, on: "light" | "dark"): React.CSSProperties
     color: c,
     ["--ink" as string]: c,
     ["--ink-2" as string]: `color-mix(in oklab, ${c} 92%, transparent)`,
-    ["--ink-3" as string]: `color-mix(in oklab, ${c} 82%, transparent)`,
+    // the small labels need to stay at 4.5:1 on the colour: white on blue/purple loses more to transparency than dark ink on green/amber
+    ["--ink-3" as string]: `color-mix(in oklab, ${c} ${on === "light" ? 94 : 84}%, transparent)`,
     ["--rule" as string]: `color-mix(in oklab, ${c} 22%, transparent)`,
     ["--rule-strong" as string]: `color-mix(in oklab, ${c} 38%, transparent)`,
     ["--ground" as string]: bg,

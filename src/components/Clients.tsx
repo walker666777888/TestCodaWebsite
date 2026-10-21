@@ -18,12 +18,12 @@ function Pill({ c, copy }: { c: Client; copy?: boolean }) {
   return (
     // the li is bobbed by the wave; the pill inside it springs on hover
     <li aria-hidden={copy || undefined} className="client-bob shrink-0">
-      <div className="client-pill flex items-center gap-3.5 rounded-full py-2 pl-2 pr-7 shadow-[0_14px_28px_-16px_rgb(0_0_0/0.45)]" style={{ background: `var(--${line.id})`, color: ink }}>
+      <div className="client-pill flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5 md:gap-3.5 md:py-2 md:pl-2 md:pr-7 shadow-[0_14px_28px_-16px_rgb(0_0_0/0.45)]" style={{ background: `var(--${line.id})`, color: ink }}>
         {/* the badge grows to fit a logo of any shape; until one is supplied it carries the initials */}
-        <span className={`client-badge inline-flex h-12 min-w-12 max-w-[9rem] items-center justify-center overflow-hidden rounded-full bg-white ${c.logoFill ? "w-12 p-[7px]" : "px-3"}`}>
+        <span className={`client-badge inline-flex h-10 min-w-10 max-w-[9rem] items-center justify-center overflow-hidden rounded-full bg-white md:h-12 md:min-w-12 ${c.logoFill ? "w-10 p-[6px] md:w-12 md:p-[7px]" : "px-2.5 md:px-3"}`}>
           {c.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.logo} alt="" draggable={false} className={c.logoFill ? "size-full rounded-full object-cover" : "max-h-7 max-w-full object-contain"} />
+            <img src={c.logo} alt="" draggable={false} className={c.logoFill ? "size-full rounded-full object-cover" : "max-h-6 max-w-full object-contain md:max-h-7"} />
           ) : (
             <span aria-hidden="true" className="font-display text-base font-extrabold tracking-[-0.04em]" style={{ color: `var(--${line.id})` }}>
               {initials(c.name)}
@@ -31,7 +31,7 @@ function Pill({ c, copy }: { c: Client; copy?: boolean }) {
           )}
         </span>
         <span className="whitespace-nowrap">
-          <span className="block font-display text-[1.2rem] font-extrabold tracking-[-0.03em] [font-stretch:88%]">{c.name}</span>
+          <span className="block font-display text-[1.05rem] font-extrabold md:text-[1.2rem] tracking-[-0.03em] [font-stretch:88%]">{c.name}</span>
         </span>
       </div>
     </li>
@@ -152,11 +152,11 @@ export function Clients() {
           <br />
           on board.
         </h2>
-        <p className="max-w-[36ch] text-lg leading-relaxed text-ink-2">The companies we have built with, from first brief to launch day.</p>
+        <p className="max-w-[36ch] text-base leading-relaxed text-ink-2 md:text-lg">The companies we have built with, from first brief to launch day.</p>
       </div>
 
-      <div className="clients-rail relative mt-12 overflow-hidden py-8 md:mt-16 [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]">
-        <ul className="clients-track flex w-max items-center gap-4 pr-4">
+      <div className="clients-rail relative mt-8 overflow-hidden py-6 md:mt-16 md:py-8 [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]">
+        <ul className="clients-track flex w-max items-center gap-3 pr-3 md:gap-4 md:pr-4">
           {clients.map((c) => (
             <Pill key={c.name} c={c} />
           ))}

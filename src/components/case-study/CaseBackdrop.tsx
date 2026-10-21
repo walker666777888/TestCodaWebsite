@@ -15,10 +15,11 @@ function Rings({ className, radii }: { className: string; radii: number[] }) {
  * The hero of a case study: a flat block of the page's line colour, with a corner of light, two families of
  * rings in opposite corners (so nothing crosses the text), and the six lines running off the bottom edge.
  */
-export function CaseBackdrop() {
+export function CaseBackdrop({ lightText = false }: { lightText?: boolean }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <span className="absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.3),transparent_62%)]" />
+      {/* light from the corner: softer behind white text, so the small labels there keep their contrast */}
+      <span className={`absolute inset-0 ${lightText ? "bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.12),transparent_62%)]" : "bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.3),transparent_62%)]"}`} />
 
       <Rings
         className="right-0 top-0 size-[64rem] translate-x-1/2 -translate-y-1/2"

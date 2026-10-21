@@ -124,7 +124,7 @@ export function NikhilStudy() {
       <main id="main">
         {/* ---------- hero ---------- */}
         <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l3)", "light") }}>
-          <CaseBackdrop />
+          <CaseBackdrop lightText />
           <div className="relative mx-auto max-w-[80rem]">
             <a href="/#work" className="cs-hero-fade inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-4" /> All work

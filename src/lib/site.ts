@@ -301,7 +301,6 @@ export type Client = {
 /** the people and teams we have built for */
 export const clients: Client[] = [
   { name: "Whistleblower", person: "Prachi Dutta", line: "l6", logo: "/clients/tari-qa.png", logoFill: true, built: "An ethics hotline and case management platform" },
-  { name: "FITT, IIT Delhi", person: "Dr. Nikhil Agarwal", line: "l1", logo: "/clients/fitt.png", built: "Folio OS, plus a personal site for Dr. Nikhil Agarwal" },
   { name: "Swastik Medical Centre", line: "l2", logo: "/clients/swastik.png", built: "An AI assistant for patient questions" },
   { name: "Tari Q&A", person: "Kaushik Dutta", line: "l3", logo: "/clients/tari-qa.png", logoFill: true, built: "" },
   { name: "StickAround", person: "Anmol Gupta", role: "Founder", line: "l4", logo: "/clients/stickaround.png", logoFill: true, built: "Brand identity and a logo system" },

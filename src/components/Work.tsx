@@ -123,10 +123,10 @@ export function Work() {
                   </span>
 
                   <div className="relative flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 rounded-full border-2 px-3 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-[0.16em]" style={{ borderColor: "currentColor" }}>
+                    <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 px-3 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-[0.16em]" style={{ borderColor: "currentColor" }}>
                       Case study {p.caseNo ?? p.slot}
                     </span>
-                    <span className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.16em] opacity-80">{p.facts?.[0]?.value}</span>
+                    <span className="min-w-0 text-right font-mono text-[0.68rem] font-semibold uppercase leading-tight tracking-[0.16em] opacity-80">{p.facts?.[0]?.value}</span>
                   </div>
 
                   <h3 className="relative mt-7 font-display text-[clamp(2rem,3.1vw,2.9rem)] font-extrabold leading-[0.96] tracking-[-0.035em] [font-stretch:86%]">{p.title}</h3>
