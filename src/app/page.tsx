@@ -5,6 +5,7 @@ import { Hero } from "@/components/Hero";
 import { Marquee } from "@/components/Marquee";
 import { Lines } from "@/components/Lines";
 import { Work } from "@/components/Work";
+import { Clients } from "@/components/Clients";
 import { Philosophy } from "@/components/Philosophy";
 import { People } from "@/components/People";
 import { Contact } from "@/components/Contact";
@@ -26,6 +27,7 @@ export default function Home() {
         <Work />
         <Philosophy />
         <People />
+        <Clients />
         <Contact />
       </main>
       <Footer />

@@ -8,8 +8,13 @@ import { lines } from "@/lib/site";
 import { folio } from "@/lib/caseStudies";
 import { SmoothScroll } from "../SmoothScroll";
 import { Cursor } from "../Cursor";
-import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady } from "./shared";
+import { ContactModal } from "../ContactModal";
+import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady, heroTheme, bandTheme, HeroFacts } from "./shared";
+import { CaseBackdrop } from "./CaseBackdrop";
 import type { Shot } from "@/lib/caseStudies";
+
+/** the one line colour this case study wears, matching its tile on the Work grid */
+const PAGE = lines.find((l) => l.id === "l1")!;
 
 const chapters = [
   { id: "overview", label: "Overview" },
@@ -39,9 +44,9 @@ export function FolioStudy() {
       const split = SplitText.create(q(".cs-title"), { type: "chars", mask: "chars" });
       gsap
         .timeline({ delay: 0.15 })
-        .from(split.chars, { yPercent: 110, duration: 1.1, stagger: 0.04, ease: "expo.out" })
-        .from(q(".cs-hero-fade"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.35)
-        .from(q(".cs-hero-shot"), { y: 80, opacity: 0, duration: 1.2 }, 0.5);
+        .from(split.chars, { yPercent: 135, duration: 1.1, stagger: 0.04, ease: "expo.out" })
+        .fromTo(q(".cs-hero-fade"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, 0.35)
+        .fromTo(q(".cs-hero-shot"), { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2 }, 0.5);
       gsap.fromTo(
         q(".cs-hero-tilt"),
         { rotateX: 16, scale: 0.94 },
@@ -81,22 +86,23 @@ export function FolioStudy() {
     <div ref={root} className="relative">
       <SmoothScroll />
       <Cursor />
+      <ContactModal />
       <Lightbox shot={open} onClose={() => setOpen(null)} />
       <CaseBar name={folio.name} number={folio.number} chapters={chapters} idx={idx} barRef={bar} />
 
       <main id="main">
         {/* ---------- hero ---------- */}
-        <section className="gutter relative overflow-hidden pb-[clamp(3rem,8vw,6rem)] pt-32 sm:pt-40">
-          <div aria-hidden="true" className="map-grid pointer-events-none absolute inset-0 opacity-60" />
+        <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l1)", "light") }}>
+          <CaseBackdrop />
           <div className="relative mx-auto max-w-[80rem]">
             <a href="/#work" className="cs-hero-fade inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-4" /> All work
             </a>
-            <p className="cs-hero-fade mt-8 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
-              <span className="rounded-full px-2.5 py-1 text-white" style={{ background: "var(--l1)" }}>Case study {folio.number}</span>
+            <p className="cs-hero-fade mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
+              <span className="rounded-full border-2 border-current px-2.5 py-1">Case study {folio.number}</span>
               {folio.subtitle}
             </p>
-            <h1 className="cs-title mt-6 font-display text-[clamp(4.6rem,17vw,14rem)] font-extrabold leading-[0.88] tracking-[-0.045em] [font-stretch:85%]">
+            <h1 className="cs-title mt-3 -mb-[0.11em] font-display text-[clamp(4.6rem,17vw,14rem)] font-extrabold leading-[1.12] tracking-[-0.045em] [font-stretch:85%]">
               {folio.name}
             </h1>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
@@ -104,27 +110,19 @@ export function FolioStudy() {
                 <p className="cs-hero-fade font-display text-[clamp(1.5rem,2.8vw,2.3rem)] font-bold leading-[1.15] tracking-[-0.02em]">{folio.tagline}</p>
                 <p className="cs-hero-fade mt-5 max-w-[56ch] text-lg leading-relaxed text-ink-2">{folio.summary}</p>
               </div>
-              <dl className="cs-hero-fade grid grid-cols-1 gap-x-8 gap-y-5 border-t border-rule pt-6 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
-                {folio.facts.map((x) => (
-                  <div key={x.label}>
-                    <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ink-3">{x.label}</dt>
-                    <dd className="mt-1.5 text-[0.98rem] leading-snug">{x.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <HeroFacts facts={folio.facts} />
             </div>
           </div>
 
-          <div className="cs-hero-shot relative mx-auto mt-[clamp(3rem,7vw,5.5rem)] max-w-[80rem] [perspective:1600px]">
+          <div className="cs-hero-shot relative mx-auto mt-[clamp(2rem,4vw,3.5rem)] max-w-[80rem] [perspective:1600px]">
             <div className="cs-hero-tilt origin-bottom">
-              <Frame shot={s.directory} onOpen={setOpen} label="folio os · startup directory" />
+              <Frame priority shot={s.directory} onOpen={setOpen} label="folio os · startup directory" />
             </div>
           </div>
         </section>
 
-        {/* ---------- results: a band in a CODA line colour ---------- */}
-        <section aria-label="Results" className="relative overflow-hidden py-[clamp(4rem,8vw,7rem)] text-white" style={{ background: "var(--l1)" }}>
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.2),transparent_60%)]" />
+        {/* ---------- results: a white band, so it reads apart from the blue hero above it ---------- */}
+        <section aria-label="Results" className="relative overflow-hidden bg-card py-[clamp(3rem,6vw,5rem)] text-ink">
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-2">
             {lines.map((l) => (
               <span key={l.id} className="flex-1" style={{ background: `var(--${l.id})` }} />
@@ -134,7 +132,7 @@ export function FolioStudy() {
             <p className="cs-reveal font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-90">What it has done so far</p>
             <dl className="mt-8 grid gap-10 md:grid-cols-3 md:gap-6">
               {folio.metrics.map((m) => (
-                <div key={m.label} className="cs-reveal border-t-2 border-white/60 pt-5">
+                <div key={m.label} className="cs-reveal border-t-2 pt-5" style={{ borderColor: "var(--l1)" }}>
                   <dd className="font-display text-[clamp(4.5rem,11vw,9rem)] font-extrabold leading-[0.9] tracking-[-0.04em] [font-stretch:85%]">
                     <span className="cs-count tabular" data-to={m.value}>
                       {m.value}
@@ -151,19 +149,19 @@ export function FolioStudy() {
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* overview + problem */}
-          <section id="overview" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="overview" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="01">Overview</Eyebrow>
             <H2>Scattered trackers, one scattered picture.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{folio.overview}</p>
           </section>
 
-          <section id="problem" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="problem" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="02">The problem</Eyebrow>
             <H2>A lot of effort, and warnings that came too late.</H2>
             <ol className="mt-12 grid gap-4 sm:grid-cols-2">
               {folio.problems.map((p, i) => (
                 <li key={p.title} className="cs-reveal relative overflow-hidden rounded-[1.4rem] border border-rule bg-card p-6">
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${lines[i].id})` }} />
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${PAGE.id})` }} />
                   <span className="font-mono text-xs font-semibold text-ink-3">0{i + 1}</span>
                   <h3 className="mt-2 font-display text-[1.45rem] font-bold tracking-[-0.02em]">{p.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
@@ -173,7 +171,7 @@ export function FolioStudy() {
           </section>
 
           {/* design */}
-          <section id="design" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="design" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="03">Design</Eyebrow>
             <H2>Shaped around how an incubator really works.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{folio.design.intro}</p>
@@ -190,9 +188,9 @@ export function FolioStudy() {
               <div className="cs-reveal rounded-[1.6rem] border border-rule bg-card p-6 sm:p-8">
                 <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-ink-3">One product, four views</p>
                 <ul className="mt-4 grid gap-4">
-                  {folio.roles.map((r, i) => (
+                  {folio.roles.map((r) => (
                     <li key={r.role} className="flex gap-3">
-                      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: `var(--${lines[i].id})` }} />
+                      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: `var(--${PAGE.id})` }} />
                       <span>
                         <span className="block font-semibold">{r.role}</span>
                         <span className="block text-[0.95rem] leading-snug text-ink-2">{r.sees}</span>
@@ -205,7 +203,7 @@ export function FolioStudy() {
           </section>
 
           {/* build */}
-          <section id="build" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="build" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="04">Build</Eyebrow>
             <H2>Eight modules, one portfolio cycle.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{folio.build.intro}</p>
@@ -219,9 +217,9 @@ export function FolioStudy() {
                 style={{ background: `linear-gradient(90deg, ${lines.map((l) => `var(--${l.id})`).join(", ")})` }}
               />
               <ol className="relative grid gap-6 md:grid-cols-8 md:gap-3">
-                {folio.build.modules.map((m, i) => (
+                {folio.build.modules.map((m) => (
                   <li key={m} className="grid grid-cols-[32px_1fr] items-center gap-5 md:grid-cols-1 md:items-start md:gap-4">
-                    <span aria-hidden="true" className="relative z-10 size-8 rounded-full border-[6px] border-ink bg-station" style={{ boxShadow: `inset 0 0 0 5px var(--${lines[i % lines.length].id})` }} />
+                    <span aria-hidden="true" className="relative z-10 size-8 rounded-full border-[6px] border-ink bg-station" style={{ boxShadow: `inset 0 0 0 5px var(--${PAGE.id})` }} />
                     <span className="font-display text-[1.05rem] font-bold leading-tight tracking-[-0.01em]">{m}</span>
                   </li>
                 ))}
@@ -229,7 +227,7 @@ export function FolioStudy() {
             </div>
 
             <div className="cs-reveal mt-16 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <div role="tablist" aria-label="What it does" className="flex flex-col gap-2">
+              <div role="tablist" aria-label="What it does" className="flex flex-col gap-2 lg:self-start">
                 {folio.build.features.map((x, i) => (
                   <button
                     key={x.title}
@@ -239,7 +237,8 @@ export function FolioStudy() {
                     aria-selected={feature === i}
                     aria-controls="fo-panel"
                     onClick={() => setFeature(i)}
-                    className={`rounded-2xl border px-5 py-4 text-left transition-colors duration-300 ${feature === i ? "border-ink bg-ink text-ground" : "border-rule-strong hover:border-ink"}`}
+                    className={`rounded-2xl border px-5 py-4 text-left transition-colors duration-300 ${feature === i ? "border-transparent text-white" : "border-rule-strong hover:border-ink"}`}
+                    style={feature === i ? { background: "var(--l1)" } : undefined}
                   >
                     <span className="block font-display text-[1.1rem] font-bold leading-snug tracking-[-0.015em]">{x.title}</span>
                   </button>
@@ -260,7 +259,7 @@ export function FolioStudy() {
         </div>
 
         {/* secure: a dark band */}
-        <section id="secure" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(5rem,10vw,9rem)] text-ground">
+        <section id="secure" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(4rem,8vw,7rem)] text-ground" style={bandTheme("var(--l1)", "light")}>
           <div className="gutter mx-auto max-w-[80rem]">
             <p className="cs-reveal font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-70">05 · Secure</p>
             <h2 className="cs-reveal mt-5 max-w-[16ch] font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.035em] [font-stretch:85%]">
@@ -268,9 +267,9 @@ export function FolioStudy() {
             </h2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed opacity-80">{folio.secure.intro}</p>
             <ul className="mt-14 grid gap-px overflow-hidden rounded-[1.6rem] bg-ground/10 sm:grid-cols-2">
-              {folio.secure.points.map((x, i) => (
+              {folio.secure.points.map((x) => (
                 <li key={x.title} className="cs-reveal bg-ink p-7">
-                  <span className="inline-flex size-10 items-center justify-center rounded-full" style={{ background: `var(--${lines[i].id})`, color: lines[i].onColor === "light" ? "#fff" : "#0c1120" }}>
+                  <span className="inline-flex size-10 items-center justify-center rounded-full" style={{ background: "var(--ground)", color: "var(--ink)" }}>
                     <Check className="size-5" strokeWidth={3} aria-hidden="true" />
                   </span>
                   <h3 className="mt-5 font-display text-[1.25rem] font-bold tracking-[-0.015em]">{x.title}</h3>
@@ -283,7 +282,7 @@ export function FolioStudy() {
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* outcome + tech */}
-          <section id="outcome" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="outcome" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="06">Outcome</Eyebrow>
             <H2>From chasing spreadsheets to acting on live signals.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{folio.outcome}</p>
@@ -319,7 +318,7 @@ export function FolioStudy() {
               Running a portfolio on spreadsheets?
             </h2>
             <div className="cs-reveal relative mt-10 flex flex-wrap items-center gap-4">
-              <a href="/#contact" className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
+              <a href="/#contact" data-open-contact className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
                 Start a project
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-signal-ink text-signal">
                   <ArrowUpRight className="size-5" />

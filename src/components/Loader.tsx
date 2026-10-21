@@ -38,6 +38,17 @@ export function Loader() {
         setDone(true);
       };
 
+      // the opening plays on arrival and on a reload; coming back from a case study goes straight to the site
+      try {
+        const reloaded = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
+        if (sessionStorage.getItem("coda-booted") === "1" && !reloaded) {
+          finish();
+          return () => {
+            cancelled = true;
+          };
+        }
+      } catch {}
+
       if (prefersReducedMotion()) {
         gsap.set(q(".ld-stage"), { opacity: 1 });
         gsap.to(el, { opacity: 0, duration: 0.4, delay: 0.4, onComplete: finish });

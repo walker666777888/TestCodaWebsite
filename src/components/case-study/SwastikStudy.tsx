@@ -8,7 +8,12 @@ import { lines } from "@/lib/site";
 import { swastik, type Shot } from "@/lib/caseStudies";
 import { SmoothScroll } from "../SmoothScroll";
 import { Cursor } from "../Cursor";
-import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady } from "./shared";
+import { ContactModal } from "../ContactModal";
+import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady, heroTheme, bandTheme, HeroFacts } from "./shared";
+import { CaseBackdrop } from "./CaseBackdrop";
+
+/** the one line colour this case study wears, matching its tile on the Work grid */
+const PAGE = lines.find((l) => l.id === "l2")!;
 
 const chapters = [
   { id: "overview", label: "Overview" },
@@ -19,7 +24,7 @@ const chapters = [
   { id: "outcome", label: "Outcome" },
 ];
 
-const TEAL = "var(--l6)";
+const TEAL = "var(--l2)";
 
 export function SwastikStudy() {
   const root = useRef<HTMLDivElement>(null);
@@ -40,9 +45,9 @@ export function SwastikStudy() {
       const split = SplitText.create(q(".cs-title"), { type: "words,chars", mask: "chars" });
       gsap
         .timeline({ delay: 0.15 })
-        .from(split.chars, { yPercent: 110, duration: 1.1, stagger: 0.025, ease: "expo.out" })
-        .from(q(".cs-hero-fade"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.35)
-        .from(q(".cs-hero-shot"), { y: 80, opacity: 0, duration: 1.2 }, 0.5);
+        .from(split.chars, { yPercent: 135, duration: 1.1, stagger: 0.025, ease: "expo.out" })
+        .fromTo(q(".cs-hero-fade"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, 0.35)
+        .fromTo(q(".cs-hero-shot"), { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2 }, 0.5);
       gsap.fromTo(
         q(".cs-hero-tilt"),
         { rotateX: 16, scale: 0.94 },
@@ -83,22 +88,23 @@ export function SwastikStudy() {
     <div ref={root} className="relative">
       <SmoothScroll />
       <Cursor />
+      <ContactModal />
       <Lightbox shot={open} onClose={() => setOpen(null)} />
       <CaseBar name={swastik.short} number={swastik.number} chapters={chapters} idx={idx} barRef={bar} />
 
       <main id="main">
         {/* ---------- hero ---------- */}
-        <section className="gutter relative overflow-hidden pb-[clamp(3rem,8vw,6rem)] pt-32 sm:pt-40">
-          <div aria-hidden="true" className="map-grid pointer-events-none absolute inset-0 opacity-60" />
+        <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l2)", "dark") }}>
+          <CaseBackdrop />
           <div className="relative mx-auto max-w-[80rem]">
             <a href="/#work" className="cs-hero-fade inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-4" /> All work
             </a>
-            <p className="cs-hero-fade mt-8 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
-              <span className="rounded-full px-2.5 py-1 text-[#0c1120]" style={{ background: TEAL }}>Case study {swastik.number}</span>
+            <p className="cs-hero-fade mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
+              <span className="rounded-full border-2 border-current px-2.5 py-1">Case study {swastik.number}</span>
               {swastik.subtitle}
             </p>
-            <h1 className="cs-title mt-6 font-display text-[clamp(3.4rem,11.5vw,10rem)] font-extrabold leading-[0.9] tracking-[-0.045em] [font-stretch:85%]">
+            <h1 className="cs-title mt-3 -mb-[0.11em] font-display text-[clamp(3.4rem,11.5vw,10rem)] font-extrabold leading-[1.12] tracking-[-0.045em] [font-stretch:85%]">
               {swastik.name}
             </h1>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
@@ -118,33 +124,26 @@ export function SwastikStudy() {
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
-              <dl className="cs-hero-fade grid grid-cols-1 gap-x-8 gap-y-5 border-t border-rule pt-6 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
-                {swastik.facts.map((x) => (
-                  <div key={x.label}>
-                    <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ink-3">{x.label}</dt>
-                    <dd className="mt-1.5 text-[0.98rem] leading-snug">{x.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <HeroFacts facts={swastik.facts} />
             </div>
           </div>
 
-          <div className="cs-hero-shot relative mx-auto mt-[clamp(3rem,7vw,5.5rem)] max-w-[80rem] [perspective:1600px]">
+          <div className="cs-hero-shot relative mx-auto mt-[clamp(2rem,4vw,3.5rem)] max-w-[80rem] [perspective:1600px]">
             <div className="cs-hero-tilt origin-bottom">
-              <Frame shot={s.landing} onOpen={setOpen} label="swastik clinic assistant" />
+              <Frame priority shot={s.landing} onOpen={setOpen} label="swastik clinic assistant" />
             </div>
           </div>
         </section>
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* overview */}
-          <section id="overview" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="overview" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="01">Overview</Eyebrow>
             <H2>The same four questions, all day long.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{swastik.overview}</p>
             <ul className="mt-10 flex flex-wrap gap-3">
-              {swastik.questions.map((qn, i) => (
-                <li key={qn} className="cs-reveal rounded-full border-2 px-5 py-2.5 font-display text-[1.15rem] font-bold tracking-[-0.01em]" style={{ borderColor: `var(--${lines[i].id})` }}>
+              {swastik.questions.map((qn) => (
+                <li key={qn} className="cs-reveal rounded-full border-2 px-5 py-2.5 font-display text-[1.15rem] font-bold tracking-[-0.01em]" style={{ borderColor: `var(--${PAGE.id})` }}>
                   {qn}
                 </li>
               ))}
@@ -153,13 +152,13 @@ export function SwastikStudy() {
           </section>
 
           {/* problem */}
-          <section id="problem" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="problem" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="02">The problem</Eyebrow>
             <H2>Busy staff, waiting patients, mixed-up answers.</H2>
             <ol className="mt-12 grid gap-4 md:grid-cols-3">
               {swastik.problems.map((p, i) => (
                 <li key={p.title} className="cs-reveal relative overflow-hidden rounded-[1.4rem] border border-rule bg-card p-6">
-                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${lines[i + 1].id})` }} />
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${PAGE.id})` }} />
                   <span className="font-mono text-xs font-semibold text-ink-3">0{i + 1}</span>
                   <h3 className="mt-2 font-display text-[1.45rem] font-bold tracking-[-0.02em]">{p.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
@@ -170,7 +169,7 @@ export function SwastikStudy() {
         </div>
 
         {/* approach: a CODA line-colour band */}
-        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(5rem,10vw,9rem)] text-[#0c1120]" style={{ background: TEAL }}>
+        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(4rem,8vw,7rem)] text-[#0c1120]" style={{ background: TEAL }}>
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.28),transparent_60%)]" />
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-2">
             {lines.map((l) => (
@@ -187,7 +186,7 @@ export function SwastikStudy() {
             </h2>
 
             <div className="cs-reveal mt-12 grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-              <div role="tablist" aria-label="Approach" className="grid grid-cols-4 gap-2 lg:grid-cols-1">
+              <div role="tablist" aria-label="Approach" className="grid grid-cols-4 content-start gap-2 lg:grid-cols-1 lg:self-start">
                 {swastik.steps.map((x, i) => (
                   <button
                     key={x.key}
@@ -211,7 +210,7 @@ export function SwastikStudy() {
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {st.deliverables.map((d) => (
                     <li key={d} className="flex items-center gap-3 rounded-xl bg-[#eef1f5] px-4 py-3 font-medium">
-                      <Check className="size-4 shrink-0" strokeWidth={3} style={{ color: "var(--l6)" }} aria-hidden="true" />
+                      <Check className="size-4 shrink-0" strokeWidth={3} style={{ color: TEAL }} aria-hidden="true" />
                       {d}
                     </li>
                   ))}
@@ -223,7 +222,7 @@ export function SwastikStudy() {
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* the conversation */}
-          <section id="conversation" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="conversation" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="04">The conversation</Eyebrow>
             <H2>Ask in plain words. Get a plain answer.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">
@@ -233,7 +232,7 @@ export function SwastikStudy() {
             <ul className="mt-10 grid gap-3 sm:grid-cols-2">
               {swastik.starters.map((x, i) => (
                 <li key={x.title} className="cs-reveal flex items-center gap-4 rounded-2xl border border-rule-strong bg-card px-5 py-4">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full font-mono text-sm font-bold text-[#0c1120]" style={{ background: `var(--${lines[i].id})` }}>
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full font-mono text-sm font-bold text-[#0c1120]" style={{ background: `var(--${PAGE.id})` }}>
                     {i + 1}
                   </span>
                   <span>
@@ -250,12 +249,12 @@ export function SwastikStudy() {
                 <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3.5">
                   <span className="flex items-center gap-3">
                     <span className="inline-flex size-9 items-center justify-center rounded-xl bg-ink text-ground">
-                      <span aria-hidden="true" className="text-lg font-bold leading-none" style={{ color: "var(--l6)" }}>+</span>
+                      <span aria-hidden="true" className="text-lg font-bold leading-none" style={{ color: TEAL }}>+</span>
                     </span>
                     <span>
                       <span className="block text-[0.95rem] font-bold leading-tight">Swastik Clinic Assistant</span>
                       <span className="block font-mono text-[0.62rem] tracking-[0.1em] text-ink-3">
-                        <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full align-middle" style={{ background: "var(--l6)" }} />
+                        <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full align-middle" style={{ background: TEAL }} />
                         ONLINE
                       </span>
                     </span>
@@ -316,16 +315,16 @@ export function SwastikStudy() {
         </div>
 
         {/* built to be safe: a dark band */}
-        <section id="safe" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(5rem,10vw,9rem)] text-ground">
+        <section id="safe" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(4rem,8vw,7rem)] text-ground" style={bandTheme("var(--l2)", "dark")}>
           <div className="gutter mx-auto max-w-[80rem]">
             <p className="cs-reveal font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-70">05 · Built to be safe</p>
             <h2 className="cs-reveal mt-5 max-w-[16ch] font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.035em] [font-stretch:85%]">
               In healthcare, a wrong answer has a cost.
             </h2>
             <ul className="mt-14 grid gap-px overflow-hidden rounded-[1.6rem] bg-ground/10 sm:grid-cols-2 lg:grid-cols-3">
-              {swastik.guardrails.map((x, i) => (
+              {swastik.guardrails.map((x) => (
                 <li key={x.title} className="cs-reveal bg-ink p-7">
-                  <span className="inline-flex size-10 items-center justify-center rounded-full" style={{ background: `var(--${lines[i].id})`, color: lines[i].onColor === "light" ? "#fff" : "#0c1120" }}>
+                  <span className="inline-flex size-10 items-center justify-center rounded-full" style={{ background: "var(--ground)", color: "var(--ink)" }}>
                     <Check className="size-5" strokeWidth={3} aria-hidden="true" />
                   </span>
                   <h3 className="mt-5 font-display text-[1.25rem] font-bold tracking-[-0.015em]">{x.title}</h3>
@@ -338,13 +337,13 @@ export function SwastikStudy() {
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* outcome */}
-          <section id="outcome" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="outcome" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="06">Outcome</Eyebrow>
             <H2>A first-line responder that never clocks out.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{swastik.outcome}</p>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {swastik.gains.map((g, i) => (
-                <li key={g.title} className="cs-reveal rounded-[1.4rem] p-6" style={{ background: `color-mix(in oklab, var(--${lines[i + 1].id}) 14%, transparent)` }}>
+              {swastik.gains.map((g) => (
+                <li key={g.title} className="cs-reveal rounded-[1.4rem] p-6" style={{ background: `color-mix(in oklab, var(--${PAGE.id}) 14%, transparent)` }}>
                   <h3 className="font-display text-[1.3rem] font-bold tracking-[-0.015em]">{g.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-2">{g.body}</p>
                 </li>
@@ -381,7 +380,7 @@ export function SwastikStudy() {
               Want an assistant for your front desk?
             </h2>
             <div className="cs-reveal relative mt-10 flex flex-wrap items-center gap-4">
-              <a href="/#contact" className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
+              <a href="/#contact" data-open-contact className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
                 Start a project
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-signal-ink text-signal">
                   <ArrowUpRight className="size-5" />

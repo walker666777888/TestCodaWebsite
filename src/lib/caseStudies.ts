@@ -21,7 +21,7 @@ export const tari = {
   summary:
     "A secure whistleblower hotline, complaint intake and case management platform. It helps organisations take every ethics concern from first contact to closure, confidentially and on the record.",
   facts: [
-    { label: "Client", value: "Thought Arbitrage Consulting (TARI)" },
+    { label: "Client", value: "Prachi Dutta, Thought Arbitrage Consulting (TARI)" },
     { label: "Built by", value: "CODA" },
     { label: "Industry", value: "Governance, risk and compliance · ethics and whistleblowing" },
     { label: "Services", value: "Product design, UX/UI, full-stack development, security engineering, data visualisation" },
@@ -182,7 +182,7 @@ const folioShot = (name: string, alt: string, w: number, h: number, caption?: st
 
 export const folio = {
   slug: "folio-os",
-  number: "02",
+  number: "04",
   name: "Folio OS",
   tagline: "One operating system for an incubator's whole portfolio.",
   subtitle: "Portfolio health and investment intelligence",
@@ -283,7 +283,7 @@ const swShot = (name: string, alt: string, w: number, h: number, caption?: strin
 
 export const swastik = {
   slug: "swastik-clinic-assistant",
-  number: "03",
+  number: "05",
   name: "Swastik Clinic Assistant",
   short: "Swastik",
   tagline: "An AI assistant that answers patient questions instantly, so clinic staff don't have to.",
@@ -388,7 +388,7 @@ const nkShot = (name: string, alt: string, w: number, h: number, caption?: strin
 
 export const nikhil = {
   slug: "dr-nikhil-agarwal",
-  number: "04",
+  number: "03",
   name: "Dr. Nikhil Agarwal",
   short: "Dr. Nikhil Agarwal",
   tagline: "A modern digital home for senior leaders, run without a developer.",
@@ -487,5 +487,166 @@ export const nikhil = {
   shots: {
     hero: nkShot("hero", "The top of Dr. Nikhil Agarwal's website: his name in a large serif, his portrait, and a ticker of publications", 718, 445),
     site: nkShot("site", "The whole of the website on one page: hero, press ticker, featured coverage, writing, in the press, and contact", 718, 2048),
+  },
+};
+
+const saShot = (name: string, alt: string, w: number, h: number): Shot => ({ src: `/work/stickaround/${name}.webp`, alt, w, h });
+
+export const stickaround = {
+  slug: "stickaround",
+  number: "07",
+  name: "StickAround",
+  short: "StickAround",
+  tagline: "Stick. Stay. Standout.",
+  subtitle: "A brand for walls that speak",
+  liveUrl: "https://www.amazon.in/stores/StickAround/page/70C3B8A2-A8E8-448F-BBB2-CAE01E1018E8?lp_asin=B0HLM7QVR6&store_ref=bl_ast_dp_brandlogo_sto&bl_grd_status=override",
+  summary:
+    "We built the identity for a wall-art brand that sells posters, frames and stickers: a bold logo system and a look that works on everything it prints.",
+  facts: [
+    { label: "Client", value: "Anmol Gupta, Founder of StickAround" },
+    { label: "Year", value: "2026" },
+    { label: "Services", value: "Brand identity, Logo system, Visual design" },
+  ],
+  brief:
+    "StickAround sells wall art for people who care how their space looks: posters in many sizes, framed posters, and stickers of every kind. The range is wide, so the brand needed one strong identity that could hold it all together.",
+  did: "We designed a bold, confident identity built around the tagline \"Stick. Stay. Standout.\" and gave it a visual language that works on a small sticker as well as a large framed print.",
+  pillars: [
+    { title: "Logo system", body: "Six logo concepts, from a clean wordmark to a taped monogram, a seal and a peel-off sticker, so the brand has a mark for every use." },
+    { title: "Look and feel", body: "Heavy condensed type, wide-spaced labels, dashed measurement lines and a maroon, charcoal and tan palette." },
+    { title: "Brand voice", body: "Playful, short and direct, for example \"Your walls called. They're bored.\"" },
+  ],
+  result: "One consistent brand across every product type, from the smallest sticker to the biggest poster.",
+  closing: "Your wall. Your story.",
+  shots: {
+    logo: saShot("logo", "The StickAround logo, a maroon framed wordmark, between hanging posters", 2000, 400),
+    hero: saShot("hero", "StickAround hero: Your walls called. They're bored.", 2000, 820),
+    why: saShot("why", "Why we exist: blank walls are wasted space", 2000, 820),
+    different: saShot("different", "What makes us different: not mass printed, curated", 2000, 820),
+    standard: saShot("standard", "The StickAround standard: curated, crafted, meaningful", 2000, 820),
+    story: saShot("story", "Your wall. Your story. Find the one that speaks to you", 2000, 820),
+  },
+};
+
+const fpShot = (name: string, alt: string, w: number, h: number): Shot => ({ src: `/work/florapark/${name}.webp`, alt, w, h });
+
+export const florapark = {
+  slug: "florapark",
+  number: "06",
+  name: "FloraPark",
+  short: "FloraPark",
+  tagline: "Nurture Nature.",
+  liveUrl: "https://www.amazon.in/stores/Florapark/page/5DF248C4-62D6-4E78-9B38-98DDDCDFE2E6?lp_asin=B0HFKPFJLV",
+  subtitle: "Good seeds, and the knowledge to grow them",
+  summary: "We gave a gardening brand a calm, premium identity built around quality seeds and helpful know-how for growing flowers and plants.",
+  facts: [
+    { label: "Client", value: "C.K Bhardwaj, Founder of FloraPark" },
+    { label: "Year", value: "2026" },
+    { label: "Services", value: "Brand identity, Visual design, Brand voice, Content" },
+  ],
+  brief:
+    "FloraPark sells good quality seeds, flowering plants, pots, tools and soil care. But it does more than sell: it shares what it knows about flowers, plants and seeds, so people can grow with confidence. The brand needed an identity that showed both: products you can trust, and a guide you can learn from.",
+  did: "We designed a botanical identity built around the line \"Nurture Nature\" and kept it calm, warm and helpful.",
+  pillars: [
+    { title: "Look and feel", body: "Deep forest green and warm cream with a touch of terracotta, an elegant serif for headlines, and soft arched frames that feel like garden windows." },
+    { title: "Quality first", body: "Every seed and product shown clean and uncluttered, with soft shadows and plenty of space, so quality is clear at a glance." },
+    { title: "Knowledge built in", body: "A friendly, encouraging voice with room for growing tips, seed guides and plant care, for example \"Every garden starts small.\" and \"From seed to bloom.\"" },
+    { title: "Brand story", body: "Five short chapters covering who FloraPark is, what it believes and why it is different, ending with \"Let's grow together.\"" },
+  ],
+  result: "One clear brand that people trust for quality seeds and come back to for advice.",
+  closing: "Every garden starts small.",
+  shots: {
+    logo: fpShot("logo", "The FloraPark logo, a script wordmark with three leaves, between hanging plants", 2000, 400),
+    plants: fpShot("plants", "Collection 01: Plants for every corner", 2000, 2000),
+    seeds: fpShot("seeds", "Collection 06: Germination seeds, in FloraPark seed packets", 2000, 2000),
+    pots: fpShot("pots", "Collection 02: Pots and planters", 2000, 1000),
+    compost: fpShot("compost", "Collection 03: Vermicompost and manure, with a 100% organic seal", 2000, 1000),
+    tools: fpShot("tools", "Collection 04: Tools and accessories", 2000, 1000),
+    stands: fpShot("stands", "Collection 05: Metal stands and pots", 2000, 1000),
+  },
+};
+
+const cpShot = (name: string, alt: string, w: number, h: number): Shot => ({ src: `/work/compliance/${name}.webp`, alt, w, h });
+
+export const compliance = {
+  slug: "tari-compliance",
+  number: "02",
+  name: "TARI Compliance",
+  short: "TARI Compliance",
+  subtitle: "Multi-tenant compliance testing and certification",
+  tagline: "Test, certify and track employee policy compliance across the enterprise.",
+  summary:
+    "A centralized platform to test, certify and track employee policy compliance across the enterprise, for large and distributed workforces and many business units.",
+  facts: [
+    { label: "Client", value: "[ ] Client name" },
+    { label: "Industry", value: "Corporate compliance and HR-tech" },
+    { label: "Duration", value: "[ ] months" },
+    { label: "Platform", value: "ComplianceTech" },
+  ],
+  problem: [
+    "Enterprises with large, distributed and often non-digital-first workforces struggled to verify whether employees actually understood corporate policies. Testing was manual, paper-based or spreadsheet-driven, with no way to prevent repeat questions on retakes, no access route for employees without company email, and no single system to certify, analyze or report compliance across multiple business units.",
+    "This resulted in inconsistent policy adoption, no audit trail, and poor visibility into workforce-wide compliance readiness, especially across multi-tenant, multi-language teams.",
+  ],
+  steps: [
+    {
+      key: "Design",
+      headline: "One architecture for every tenant.",
+      body: "Defined the multi-tenant architecture, role hierarchy and assessment workflows to unify policy testing, certification and analytics into a single platform.",
+      deliverables: ["System architecture", "Role-based UX workflows", "Database schema design", "Tenant isolation model"],
+    },
+    {
+      key: "Build",
+      headline: "A modular assessment platform.",
+      body: "Developed a modular assessment platform covering randomized testing, question deduplication, certificate generation, HR analytics and multilingual delivery, across a three-tier role system: super admin, client admin and employee.",
+      deliverables: ["Question deduplication engine", "Session lifecycle management", "Automated PDF certification", "Analytics engine", "Multilingual content pipeline"],
+    },
+    {
+      key: "Secure",
+      headline: "Access control at every layer.",
+      body: "Embedded access control at every layer with JWT-based role isolation, single-use expiring login tokens, and strict tenant-level data separation.",
+      deliverables: ["JWT custom-claims auth", "Role-based access control", "Single-use token login", "Tenant data isolation"],
+    },
+    {
+      key: "Host",
+      headline: "Serverless, built to scale.",
+      body: "Deployed on scalable serverless infrastructure for cost-efficient, real-time assessment delivery at scale.",
+      deliverables: ["Supabase cloud hosting", "Serverless edge functions", "Performance optimization", "Uptime monitoring"],
+    },
+  ],
+  roles: [
+    {
+      role: "Super admin",
+      line: "The whole platform in one view",
+      body: "See every client, user and quiz session, manage the question bank and set the platform-wide defaults.",
+      shots: ["overview", "clients", "questions", "analytics", "settings"],
+    },
+    {
+      role: "Client admin",
+      line: "Each organisation runs its own",
+      body: "A live compliance dashboard for the organisation, user management with bulk CSV import, and monitoring of every test session.",
+      shots: ["dashboard", "users", "import", "sessions"],
+    },
+    {
+      role: "Employee",
+      line: "Simple for every employee",
+      body: "A personal training overview, the policy tests to take, and the way back to where they left off.",
+      shots: ["employee", "tests"],
+    },
+  ],
+  outcome:
+    "TARI delivered a single platform for enterprise-wide compliance testing and certification. Organizations gained real-time HR analytics, frictionless access for non-email workforces via WhatsApp login, and zero-latency multilingual assessments, while cutting per-tenant onboarding effort and infrastructure cost.",
+  outcomes: ["Real-time HR analytics", "Zero-latency multilingual assessments", "Lower onboarding effort and cost per tenant"],
+  closing: "Need compliance your whole workforce can complete?",
+  shots: {
+    overview: cpShot("overview", "Platform overview for the super admin: clients, admins, workforce, live sessions, questions, policies and recent organisations", 1617, 852),
+    clients: cpShot("clients", "The list of client organisations, with plan, users and status, and actions to view or suspend", 1617, 853),
+    questions: cpShot("questions", "The question bank, with policy, category, answer, status and actions for each question", 1620, 861),
+    analytics: cpShot("analytics", "Platform analytics: total clients and users, session outcomes and a monthly session trend", 1613, 861),
+    settings: cpShot("settings", "Platform settings: the quiz engine defaults for pass threshold, questions per session and session expiry", 1617, 857),
+    dashboard: cpShot("dashboard", "The client dashboard: employees, managers, live sessions, completion, certificates and policy completion", 1618, 856),
+    users: cpShot("users", "User management for a client: total, active, invited and suspended users, with roles and status", 1616, 860),
+    import: cpShot("import", "Bulk user import: upload a CSV, with the expected columns and the invite flow explained", 1617, 847),
+    sessions: cpShot("sessions", "Session monitoring: progress, score and status for every employee test, with filters and a reset action", 1621, 857),
+    employee: cpShot("employee", "The employee dashboard: assigned, completed and in-progress policies, certificates and quick actions", 1617, 857),
+    tests: cpShot("tests", "The employee's policy tests: continue where they left off, and start the tests not yet taken", 1617, 863),
   },
 };

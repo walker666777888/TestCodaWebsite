@@ -9,7 +9,12 @@ import { lines } from "@/lib/site";
 import { tari, type Shot } from "@/lib/caseStudies";
 import { SmoothScroll } from "../SmoothScroll";
 import { Cursor } from "../Cursor";
-import { CaseBar, Eyebrow, Frame, H2, Lightbox, SIX, useCaseMotion, useCaseReady } from "./shared";
+import { ContactModal } from "../ContactModal";
+import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady, heroTheme, bandTheme, HeroFacts } from "./shared";
+import { CaseBackdrop } from "./CaseBackdrop";
+
+/** the one line colour this case study wears, matching its tile on the Work grid */
+const PAGE = lines.find((l) => l.id === "l6")!;
 
 const chapters = [
   { id: "overview", label: "Overview" },
@@ -43,36 +48,51 @@ export function CaseStudy() {
       const split = SplitText.create(q(".cs-title"), { type: "chars", mask: "chars" });
       gsap
         .timeline({ delay: 0.15 })
-        .from(split.chars, { yPercent: 110, duration: 1.1, stagger: 0.035, ease: "expo.out" })
-        .from(q(".cs-hero-fade"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.35)
-        .from(q(".cs-hero-shot"), { y: 80, opacity: 0, duration: 1.2 }, 0.5);
+        .from(split.chars, { yPercent: 135, duration: 1.1, stagger: 0.035, ease: "expo.out" })
+        .fromTo(q(".cs-hero-fade"), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, 0.35)
+        .fromTo(q(".cs-hero-shot"), { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2 }, 0.5);
       gsap.fromTo(
         q(".cs-hero-tilt"),
         { rotateX: 16, scale: 0.94 },
         { rotateX: 0, scale: 1, ease: "none", scrollTrigger: { trigger: q(".cs-hero-shot")[0], start: "top bottom", end: "center 55%", scrub: true } },
       );
 
-      // the case lifecycle: the line draws through each stage as you read it
+      // the case lifecycle: the line draws through each stage as you read it, and a stage lights the moment the line
+      // actually reaches its dot (measured, so it holds at every width and in both directions)
       const life = q(".cs-life")[0];
+      const fill = q(".cs-life-fill")[0];
       const dots = q(".cs-life-dot");
-      gsap.fromTo(
-        q(".cs-life-fill"),
-        { scaleX: 0, scaleY: 0 },
-        {
-          scaleX: 1,
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: life,
-            start: "top 70%",
-            end: "bottom 55%",
-            scrub: 0.5,
-            onUpdate: (self) => dots.forEach((d, i) => d.classList.toggle("is-on", self.progress >= i / (dots.length - 1) - 0.02)),
+      const texts = q(".cs-life-text");
+      const mm = gsap.matchMedia();
+      mm.add({ wide: "(min-width: 768px)", narrow: "(max-width: 767.98px)" }, (ctx) => {
+        const wide = !!ctx.conditions?.wide;
+        const light = () => {
+          const f = fill.getBoundingClientRect();
+          const end = wide ? f.right : f.bottom;
+          dots.forEach((d, i) => {
+            const r = d.getBoundingClientRect();
+            const on = end >= (wide ? r.left + r.width / 2 : r.top + r.height / 2) - 1;
+            d.classList.toggle("is-on", on);
+            texts[i]?.classList.toggle("is-on", on);
+          });
+        };
+        gsap.fromTo(
+          fill,
+          wide ? { scaleX: 0, scaleY: 1 } : { scaleY: 0, scaleX: 1 },
+          {
+            ...(wide ? { scaleX: 1 } : { scaleY: 1 }),
+            ease: "none",
+            // the line follows the scroll a beat late (scrub), so the stages are checked as the line itself moves
+            onUpdate: light,
+            scrollTrigger: { trigger: life, start: "top 70%", end: "bottom 55%", scrub: 0.4, onRefresh: light },
           },
-        },
-      );
+        );
+      });
 
-      return () => split.revert();
+      return () => {
+        mm.revert();
+        split.revert();
+      };
     },
     { scope: root },
   );
@@ -85,23 +105,24 @@ export function CaseStudy() {
     <div ref={root} className="relative">
       <SmoothScroll />
       <Cursor />
+      <ContactModal />
       <Lightbox shot={open} onClose={() => setOpen(null)} />
 
       <CaseBar name={tari.name} number={tari.number} chapters={chapters} idx={idx} barRef={bar} />
 
       <main id="main">
         {/* ---------- hero ---------- */}
-        <section className="gutter relative overflow-hidden pb-[clamp(3rem,8vw,6rem)] pt-32 sm:pt-40">
-          <div aria-hidden="true" className="map-grid pointer-events-none absolute inset-0 opacity-60" />
+        <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l6)", "dark") }}>
+          <CaseBackdrop />
           <div className="relative mx-auto max-w-[80rem]">
             <a href="/#work" className="cs-hero-fade inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-4" /> All work
             </a>
-            <p className="cs-hero-fade mt-8 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
-              <span className="rounded-full px-2.5 py-1 text-[#0c1120]" style={{ background: "var(--l6)" }}>Case study {tari.number}</span>
+            <p className="cs-hero-fade mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
+              <span className="rounded-full border-2 border-current px-2.5 py-1">Case study {tari.number}</span>
               Governance, risk and compliance
             </p>
-            <h1 className="cs-title mt-6 font-display text-[clamp(3.6rem,13vw,11rem)] font-extrabold leading-[0.88] tracking-[-0.045em] [font-stretch:85%]">
+            <h1 className="cs-title mt-3 -mb-[0.11em] font-display text-[clamp(3.6rem,13vw,11rem)] font-extrabold leading-[1.12] tracking-[-0.045em] [font-stretch:85%]">
               {tari.name}
             </h1>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
@@ -116,35 +137,28 @@ export function CaseStudy() {
                 </p>
                 <p className="cs-hero-fade mt-5 max-w-[56ch] text-lg leading-relaxed text-ink-2">{tari.summary}</p>
               </div>
-              <dl className="cs-hero-fade grid grid-cols-1 gap-x-8 gap-y-5 border-t border-rule pt-6 sm:grid-cols-2 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
-                {tari.facts.map((f) => (
-                  <div key={f.label} className={f.label === "Services" ? "sm:col-span-2" : ""}>
-                    <dt className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ink-3">{f.label}</dt>
-                    <dd className="mt-1.5 text-[0.98rem] leading-snug">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <HeroFacts facts={tari.facts} />
             </div>
           </div>
 
-          <div className="cs-hero-shot relative mx-auto mt-[clamp(3rem,7vw,5.5rem)] max-w-[80rem] [perspective:1600px]">
+          <div className="cs-hero-shot relative mx-auto mt-[clamp(2rem,4vw,3.5rem)] max-w-[80rem] [perspective:1600px]">
             <div className="cs-hero-tilt origin-bottom">
-              <Frame shot={s.dashboard} onOpen={setOpen} label="tari ethics · dashboard" />
+              <Frame priority shot={s.dashboard} onOpen={setOpen} label="tari ethics · dashboard" />
             </div>
           </div>
         </section>
 
         <div className="gutter mx-auto max-w-[80rem]">
             {/* overview */}
-            <section id="overview" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+            <section id="overview" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
               <Eyebrow n="01">Overview</Eyebrow>
               <H2>One platform for the whole life of a concern.</H2>
               <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{tari.overview}</p>
               <ol className="mt-12 grid gap-4 sm:grid-cols-2">
                 {tari.pillars.map((p, i) => (
                   <li key={p.title} className="cs-reveal relative overflow-hidden rounded-[1.4rem] border border-rule bg-card p-6">
-                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${lines[i].id})` }} />
-                    <span className="font-mono text-xs font-semibold text-ink-3">0{i + 1}</span>
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${PAGE.id})` }} />
+                    <span className="font-mono text-xs font-bold" style={{ color: `color-mix(in oklab, var(--${PAGE.id}) 78%, var(--ink))` }}>0{i + 1}</span>
                     <h3 className="mt-2 font-display text-[1.45rem] font-bold tracking-[-0.02em]">{p.title}</h3>
                     <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
                   </li>
@@ -161,14 +175,14 @@ export function CaseStudy() {
             </section>
 
             {/* challenge */}
-            <section id="challenge" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+            <section id="challenge" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
               <Eyebrow n="02">The challenge</Eyebrow>
               <H2>Whistleblowing only works when people trust the channel.</H2>
               <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">{tari.challenge}</p>
               <ul className="mt-10 grid gap-x-10 gap-y-1 md:grid-cols-2">
                 {tari.needs.map((n, i) => (
                   <li key={n} className="cs-reveal flex gap-4 border-b border-rule py-5">
-                    <span className="font-display text-2xl font-extrabold leading-none text-ink-3 [font-stretch:85%]">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-display text-2xl font-extrabold leading-none [font-stretch:85%]" style={{ color: `color-mix(in oklab, var(--${PAGE.id}) 78%, var(--ink))` }}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="text-[1.05rem] leading-relaxed">{n}</span>
                   </li>
                 ))}
@@ -177,7 +191,7 @@ export function CaseStudy() {
         </div>
 
         {/* approach: a full-width band in a CODA line colour, like the service line tiles */}
-        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(5rem,10vw,9rem)] text-white" style={{ background: "var(--l3)" }}>
+        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(4rem,8vw,7rem)] text-[#0c1120]" style={{ background: "var(--l6)" }}>
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.22),transparent_60%)]" />
           {/* the six lines run off the band's lower edge */}
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-2">
@@ -187,34 +201,19 @@ export function CaseStudy() {
           </span>
           <div className="gutter relative mx-auto max-w-[80rem]">
             <p className="cs-reveal flex items-center gap-3 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-90">
-              <span className="inline-flex size-7 items-center justify-center rounded-full border-2 border-white text-[0.62rem]">03</span>
+              <span className="inline-flex size-7 items-center justify-center rounded-full border-2 border-current text-[0.62rem]">03</span>
               Our approach · one idea
             </p>
             <h2 className="cs-reveal mt-6 font-display text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] [font-stretch:85%]">
               &ldquo;{tari.approach.idea}.&rdquo;
             </h2>
             <p className="cs-reveal mt-8 max-w-[60ch] text-[clamp(1.1rem,1.6vw,1.3rem)] leading-relaxed opacity-95">{tari.approach.body}</p>
-            <p className="cs-reveal mt-12 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.2em] opacity-80">The product&apos;s palette</p>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-              {tari.approach.palette.map((c) => (
-                <li key={c.name} className="cs-reveal overflow-hidden rounded-[1.2rem] bg-white text-[#0c1120] shadow-[0_24px_50px_-28px_rgb(0_0_0/0.5)]">
-                  <span className="block h-24" style={{ background: c.hex, boxShadow: "inset 0 -1px 0 rgb(12 17 32/0.08)" }} />
-                  <span className="flex items-baseline justify-between gap-3 px-4 py-3">
-                    <span>
-                      <span className="block font-semibold">{c.name}</span>
-                      <span className="block text-sm text-[#474f62]">{c.note}</span>
-                    </span>
-                    <span className="font-mono text-xs text-[#5d6579]">{c.hex}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* 4.1 intake */}
-          <section id="intake" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="intake" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="04">The solution · Complaint intake</Eyebrow>
             <H2>Raising a concern takes minutes, and no account.</H2>
             <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
@@ -241,7 +240,7 @@ export function CaseStudy() {
           </section>
 
           {/* 4.2 case management */}
-          <section id="cases" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="cases" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="05">The solution · Case management</Eyebrow>
             <H2>Every case moves along one clear line.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">
@@ -254,17 +253,17 @@ export function CaseStudy() {
               <span
                 aria-hidden="true"
                 className="cs-life-fill absolute left-[15px] top-4 h-[calc(100%-2rem)] w-1.5 origin-top rounded-full md:left-4 md:right-4 md:top-[13px] md:h-1.5 md:w-auto md:origin-left"
-                style={{ background: SIX }}
+                style={{ background: `var(--${PAGE.id})` }}
               />
               <ol className="relative grid gap-8 md:grid-cols-6 md:gap-4">
                 {tari.lifecycle.map((st, i) => (
-                  <li key={st.stage} className="grid grid-cols-[32px_1fr] gap-5 md:grid-cols-1 md:gap-4">
+                  <li key={st.stage} className="grid grid-cols-[32px_1fr] content-start gap-5 md:grid-cols-1 md:gap-4">
                     <span
                       aria-hidden="true"
                       className="cs-life-dot relative z-10 size-8 rounded-full border-[6px] border-ink bg-station transition-[background-color,transform] duration-500"
-                      style={{ ["--dot" as string]: `var(--${lines[i].id})` }}
+                      style={{ ["--dot" as string]: `var(--${PAGE.id})` }}
                     />
-                    <span>
+                    <span className="cs-life-text">
                       <span className="block font-mono text-[0.68rem] font-semibold text-ink-3">STAGE {i + 1}</span>
                       <span className="mt-1 block font-display text-[1.2rem] font-bold leading-tight tracking-[-0.015em]">{st.stage}</span>
                       <span className="mt-1.5 block text-[0.92rem] leading-snug text-ink-2">{st.body}</span>
@@ -293,13 +292,13 @@ export function CaseStudy() {
           </section>
 
           {/* 4.3 roles */}
-          <section id="roles" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="roles" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="06">The solution · Roles and access</Eyebrow>
             <H2>Exactly the access each person needs, and no more.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">Pick a role to see what it can, and cannot, see.</p>
 
             <div className="cs-reveal mt-10 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <div role="tablist" aria-label="Roles" className="flex flex-col gap-3">
+              <div role="tablist" aria-label="Roles" className="flex flex-col gap-3 lg:self-start">
                 {tari.roles.map((ro, i) => (
                   <button
                     key={ro.role}
@@ -310,8 +309,9 @@ export function CaseStudy() {
                     aria-controls="role-panel"
                     onClick={() => setRole(i)}
                     className={`group flex min-h-16 items-center justify-between gap-4 rounded-2xl border px-5 py-4 text-left transition-colors duration-300 ${
-                      role === i ? "border-ink bg-ink text-ground" : "border-rule-strong hover:border-ink"
+                      role === i ? "border-transparent text-[#0c1120]" : "border-rule-strong hover:border-ink"
                     }`}
+                    style={role === i ? { background: `var(--${PAGE.id})` } : undefined}
                   >
                     <span>
                       <span className="block font-display text-[1.25rem] font-bold tracking-[-0.015em]">{ro.role}</span>
@@ -320,7 +320,7 @@ export function CaseStudy() {
                     <span
                       aria-hidden="true"
                       className={`size-3 shrink-0 rounded-full transition-transform duration-300 ${role === i ? "scale-125" : ""}`}
-                      style={{ background: `var(--${lines[[0, 2, 5][i]].id})` }}
+                      style={{ background: role === i ? "currentColor" : `var(--${PAGE.id})` }}
                     />
                   </button>
                 ))}
@@ -370,7 +370,7 @@ export function CaseStudy() {
           </section>
 
           {/* 4.4 analytics + 4.5 live */}
-          <section id="analytics" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="analytics" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="07">The solution · Analytics and live updates</Eyebrow>
             <H2>A live picture of the caseload, never its content.</H2>
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
@@ -405,16 +405,16 @@ export function CaseStudy() {
         </div>
 
         {/* security: a dark band */}
-        <section id="security" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(5rem,10vw,9rem)] text-ground">
+        <section id="security" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(4rem,8vw,7rem)] text-ground" style={bandTheme("var(--l6)", "dark")}>
           <div className="gutter mx-auto max-w-[80rem]">
             <p className="cs-reveal font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-70">08 · Security and privacy by design</p>
             <h2 className="cs-reveal mt-5 max-w-[16ch] font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.035em] [font-stretch:85%]">
               Built so that trust is not a promise. It is the architecture.
             </h2>
             <ul className="mt-14 grid gap-px overflow-hidden rounded-[1.6rem] bg-ground/10 sm:grid-cols-2 lg:grid-cols-3">
-              {tari.security.map((x, i) => (
+              {tari.security.map((x) => (
                 <li key={x.title} className="cs-reveal bg-ink p-7">
-                  <span className="inline-flex size-10 items-center justify-center rounded-full" style={{ background: `var(--${lines[i].id})`, color: lines[i].onColor === "light" ? "#fff" : "#0c1120" }}>
+                  <span className="inline-flex size-10 items-center justify-center rounded-full" style={{ background: "var(--ground)", color: "var(--ink)" }}>
                     <ShieldCheck className="size-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-5 font-display text-[1.25rem] font-bold tracking-[-0.015em]">{x.title}</h3>
@@ -427,32 +427,13 @@ export function CaseStudy() {
 
         <div className="gutter mx-auto max-w-[80rem]">
           {/* design */}
-          <section id="design" className="scroll-mt-28 py-[clamp(4rem,8vw,7rem)]">
+          <section id="design" className="scroll-mt-28 py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="09">Design</Eyebrow>
             <H2>Calm, official and fast on purpose.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">
-              Pale security-paper backgrounds, bottle-green sections, and brass accents used only for seals, status and focus. Three typefaces keep reading text, headings and system-generated data clearly apart.
+              Pale security-paper backgrounds, bottle-green sections, and brass accents used only for seals, status and focus.
             </p>
-            <ul className="mt-12 grid gap-4">
-              {tari.design.type.map((t) => (
-                <li key={t.family} className="cs-reveal grid items-baseline gap-2 rounded-[1.4rem] border border-rule bg-card p-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
-                  <span>
-                    <span className="block font-semibold">{t.family}</span>
-                    <span className="block text-sm text-ink-3">{t.role}</span>
-                  </span>
-                  <span
-                    className={`block min-w-0 break-words ${t.font === "mono" ? "text-[clamp(1.1rem,2.2vw,1.6rem)]" : "text-[clamp(1.5rem,3.4vw,2.6rem)]"} leading-tight`}
-                    style={{
-                      fontFamily: t.font === "archivo" ? "var(--font-archivo)" : t.font === "public" ? "var(--font-public)" : "var(--font-jetbrains)",
-                      fontWeight: t.font === "archivo" ? 700 : 400,
-                    }}
-                  >
-                    {t.sample}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <ul className="mt-8 flex flex-wrap gap-2">
+            <ul className="mt-10 flex flex-wrap gap-2">
               {tari.design.details.map((d) => (
                 <li key={d} className="cs-reveal rounded-full border border-rule-strong px-4 py-2 text-sm">
                   {d}
@@ -462,12 +443,12 @@ export function CaseStudy() {
           </section>
 
           {/* performance + tech */}
-          <section id="build" className="scroll-mt-28 border-t border-rule py-[clamp(4rem,8vw,7rem)]">
+          <section id="build" className="scroll-mt-28 border-t border-rule py-[clamp(3rem,6vw,5rem)]">
             <Eyebrow n="10">Performance and technology</Eyebrow>
             <H2>Quick on every connection.</H2>
             <ul className="mt-12 grid gap-4 md:grid-cols-3">
-              {tari.performance.map((p, i) => (
-                <li key={p.title} className="cs-reveal rounded-[1.4rem] p-6" style={{ background: `color-mix(in oklab, var(--${lines[i + 3].id}) 14%, transparent)` }}>
+              {tari.performance.map((p) => (
+                <li key={p.title} className="cs-reveal rounded-[1.4rem] p-6" style={{ background: `color-mix(in oklab, var(--${PAGE.id}) 14%, transparent)` }}>
                   <h3 className="font-display text-[1.3rem] font-bold tracking-[-0.015em]">{p.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
                 </li>
@@ -507,7 +488,7 @@ export function CaseStudy() {
               Building something people need to trust?
             </h2>
             <div className="cs-reveal relative mt-10 flex flex-wrap items-center gap-4">
-              <a href="/#contact" className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
+              <a href="/#contact" data-open-contact className="inline-flex min-h-14 items-center gap-3 rounded-full bg-signal pl-6 pr-2 text-base font-semibold text-signal-ink">
                 Start a project
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-signal-ink text-signal">
                   <ArrowUpRight className="size-5" />
