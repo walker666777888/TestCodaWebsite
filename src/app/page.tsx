@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
+import { Faq } from "@/components/Faq";
+import { faqJsonLd, homeFaqs, organizationJsonLd } from "@/lib/seo";
 import { Loader } from "@/components/Loader";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Nav } from "@/components/Nav";
@@ -13,9 +17,14 @@ import { Footer } from "@/components/Footer";
 import { ContactModal } from "@/components/ContactModal";
 import { Cursor } from "@/components/Cursor";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default function Home() {
   return (
     <>
+      <JsonLd data={[...organizationJsonLd(), faqJsonLd(homeFaqs)]} />
       <SmoothScroll />
       <Loader />
       <Nav />
@@ -28,6 +37,7 @@ export default function Home() {
         <Philosophy />
         <People />
         <Clients />
+        <Faq faqs={homeFaqs} />
         <Contact />
       </main>
       <Footer />

@@ -92,12 +92,12 @@ export function Footer({ base = "" }: { base?: string } = {}) {
           </div>
 
           <div>
-            <p className="font-mono text-xs tracking-[0.18em] text-ink-3">LINES</p>
+            <p className="font-mono text-xs tracking-[0.18em] text-ink-3">SERVICES</p>
             <ul className="mt-4 flex flex-col">
               {lines.map((l) => (
                 <li key={l.id}>
                   <a
-                    href={`${base}#lines`}
+                    href={`/services/${l.slug}`}
                     className="group inline-flex min-h-10 items-center gap-2.5 font-medium text-ink-2 transition-colors duration-300 hover:text-[var(--c)]"
                     style={{ ["--c" as string]: `var(--${l.id})` }}
                   >

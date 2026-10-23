@@ -1,11 +1,11 @@
 export const site = {
   name: "CODA",
   long: "Citizen Of Digital Age",
-  url: "https://www.coda.studio",
+  url: "https://www.citizenofdigitalage.com",
   email: "Connect@citizenofdigitalage.com",
-  title: "CODA | Citizen Of Digital Age.",
+  title: "CODA | Software, Web Design, AI & Performance Marketing Studio",
   description:
-    "CODA builds high-performance digital systems — web platforms, AI integrations, full-stack apps, design systems, performance marketing and ecommerce growth. We engineer ecosystems that compound, not just websites.",
+    "CODA (Citizen Of Digital Age) is a software and design studio. We build websites and web platforms, custom software, AI integrations, design systems and brand identity, and run performance marketing and ecommerce growth, all in one network.",
   share:
     "We build high-performance digital ecosystems — web platforms, AI products, design systems, and growth engines. System-first. Built to compound.",
 };
@@ -23,6 +23,8 @@ export type LineId = "l1" | "l2" | "l3" | "l4" | "l5" | "l6";
 
 export type Line = {
   id: LineId;
+  /** the address of the line's service page: /services/<slug> */
+  slug: string;
   code: string;
   name: string;
   pitch: string;
@@ -36,6 +38,7 @@ export type Line = {
 export const lines: Line[] = [
   {
     id: "l1",
+    slug: "web-platform-development",
     code: "L1",
     name: "Web Platforms",
     pitch: "Fast, resilient platforms that carry real traffic and never blink.",
@@ -45,6 +48,7 @@ export const lines: Line[] = [
   },
   {
     id: "l2",
+    slug: "ai-llm-integration",
     code: "L2",
     name: "AI & LLM Integration",
     pitch: "Models wired into the work your team already does, with guardrails.",
@@ -54,6 +58,7 @@ export const lines: Line[] = [
   },
   {
     id: "l6",
+    slug: "full-stack-app-development",
     code: "L3",
     name: "Full-Stack Apps",
     pitch: "Products and SaaS from first commit to the millionth user.",
@@ -63,6 +68,7 @@ export const lines: Line[] = [
   },
   {
     id: "l3",
+    slug: "design-systems-and-brand-identity",
     code: "L4",
     name: "Design Systems",
     pitch: "One source of truth from Figma to production, built to scale with you.",
@@ -72,6 +78,7 @@ export const lines: Line[] = [
   },
   {
     id: "l4",
+    slug: "performance-marketing",
     code: "L5",
     name: "Performance Marketing",
     pitch: "Paid growth run like an engineering system: every spend tracked, every ad tested.",
@@ -81,6 +88,7 @@ export const lines: Line[] = [
   },
   {
     id: "l5",
+    slug: "ecommerce-and-growth",
     code: "L6",
     name: "Ecommerce & Growth",
     pitch: "Stores built to sell, then grown like software: measured, tested, compounding.",

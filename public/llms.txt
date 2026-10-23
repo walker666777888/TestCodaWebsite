@@ -1,0 +1,31 @@
+# CODA (Citizen Of Digital Age)
+
+> CODA is a software and design studio. We build websites and web platforms, custom software and apps, AI integrations, design systems and brand identity, and we run performance marketing and ecommerce growth. The same team designs, builds, secures and hosts each project, so a client works with one team from idea to launch and beyond.
+
+Website: https://www.citizenofdigitalage.com
+Contact: Connect@citizenofdigitalage.com
+Start a project: use the "Start a project" button on any page of the site.
+
+## Services
+
+- [Website and web platform development](https://www.citizenofdigitalage.com/services/web-platform-development): fast, resilient websites and platforms with Next.js and React, a headless CMS, edge delivery and strong Core Web Vitals.
+- [AI and LLM integration](https://www.citizenofdigitalage.com/services/ai-llm-integration): copilots and agents, answers drawn only from a client's own data, workflow automation, evaluation and safety.
+- [Custom software and full-stack app development](https://www.citizenofdigitalage.com/services/full-stack-app-development): products and SaaS, APIs and data, authentication and payments, cloud and DevOps.
+- [Design systems and brand identity](https://www.citizenofdigitalage.com/services/design-systems-and-brand-identity): logo systems, tokens and theming, component libraries and living documentation.
+- [Performance marketing](https://www.citizenofdigitalage.com/services/performance-marketing): paid social and search, funnels and landing pages, creative testing, attribution and ROAS.
+- [Ecommerce development and growth](https://www.citizenofdigitalage.com/services/ecommerce-and-growth): storefronts and checkout, technical SEO, analytics and conversion.
+
+## Case studies
+
+- [TARI Ethics](https://www.citizenofdigitalage.com/work/tari-ethics): a secure whistleblower hotline and case management platform.
+- [TARI Compliance](https://www.citizenofdigitalage.com/work/tari-compliance): a multi-tenant platform to test, certify and track employee policy compliance.
+- [Dr. Nikhil Agarwal](https://www.citizenofdigitalage.com/work/dr-nikhil-agarwal): a personal brand website for a senior academic and board member, with a built-in content studio.
+- [Folio OS](https://www.citizenofdigitalage.com/work/folio-os): an operating system for an incubator's whole startup portfolio.
+- [Swastik Clinic Assistant](https://www.citizenofdigitalage.com/work/swastik-clinic-assistant): a chat assistant that answers a clinic's questions only from the clinic's own verified information.
+- [FloraPark](https://www.citizenofdigitalage.com/work/florapark): a brand identity for a gardening brand.
+- [StickAround](https://www.citizenofdigitalage.com/work/stickaround): a brand identity and logo system for a wall-art brand.
+
+## Optional
+
+- [Home](https://www.citizenofdigitalage.com/): who CODA is, the six lines (services), the work, clients and team.
+- [Sitemap](https://www.citizenofdigitalage.com/sitemap.xml)

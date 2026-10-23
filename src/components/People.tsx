@@ -45,7 +45,7 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={person.photo}
-                  alt=""
+                  alt={`${person.name}, ${person.role} at CODA`}
                   loading="lazy"
                   draggable={false}
                   className="absolute inset-0 h-full w-full object-cover"

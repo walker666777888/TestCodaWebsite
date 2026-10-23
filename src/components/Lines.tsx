@@ -57,6 +57,14 @@ function Panel({ line, index }: { line: Line; index: number }) {
         {line.name}
       </h3>
       <p className="relative mt-5 max-w-[34ch] text-[1.05rem] leading-relaxed opacity-90 lg:text-lg">{line.pitch}</p>
+      <a
+        href={`/services/${line.slug}`}
+        className="relative mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-full border-2 px-5 text-[0.95rem] font-bold transition-transform duration-300 ease-[var(--ease-spring)] hover:-translate-y-0.5"
+        style={{ borderColor: fg }}
+      >
+        Explore {line.name}
+        <span aria-hidden="true">&rarr;</span>
+      </a>
 
       {/* the route: stops along the line */}
       <div className="relative mt-auto pt-10">
