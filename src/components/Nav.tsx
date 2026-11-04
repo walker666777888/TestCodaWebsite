@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { lines, nav, site } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
-
 // each section owns a line colour (the same mapping the route rail uses)
 const navColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--l6)"];
 const WASH = `linear-gradient(90deg, ${lines.map((l) => `var(--${l.id})`).join(", ")})`;
@@ -124,7 +123,7 @@ export function Nav({ base = "" }: { base?: string } = {}) {
           aria-label="Primary"
           className={`pointer-events-auto relative isolate mx-auto flex h-16 items-center justify-between gap-4 overflow-hidden rounded-full border transition-[max-width,background-color,border-color,box-shadow,padding] duration-500 ease-[var(--ease-out)] ${
             capsule
-              ? `max-w-[68rem] ${lit6 ? "border-transparent" : "border-rule"} bg-ground/80 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] backdrop-blur-xl backdrop-saturate-150`
+              ? `max-w-[68rem] ${lit6 ? "border-transparent" : "border-rule"} bg-ground/45 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] backdrop-blur-[48px] backdrop-saturate-[1.9]`
               : "max-w-[100rem] border-transparent bg-transparent px-[clamp(0.25rem,2.5vw,2.5rem)]"
           }`}
         >

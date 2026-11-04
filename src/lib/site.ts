@@ -7,16 +7,25 @@ export const site = {
   description:
     "CODA (Citizen Of Digital Age) is a software and design studio. We build websites and web platforms, custom software, AI integrations, design systems and brand identity, and run performance marketing and ecommerce growth, all in one network.",
   share:
-    "We build high-performance digital ecosystems — web platforms, AI products, design systems, and growth engines. System-first. Built to compound.",
+    "We build high-performance digital ecosystems: web platforms, AI products, design systems, and growth engines. System-first. Built to compound.",
 };
 
 export const nav = [
-  { label: "Lines", href: "#lines" },
+  { label: "Services", href: "#lines" },
   { label: "Work", href: "#work" },
   { label: "Philosophy", href: "#philosophy" },
   { label: "People", href: "#people" },
   { label: "Clients", href: "#clients" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "#footer" },
+];
+
+export type Social = { id: "x" | "instagram" | "linkedin"; label: string; href: string; line: LineId };
+
+/** placeholder profile links: swap in the real URLs */
+export const socials: Social[] = [
+  { id: "x", label: "X (Twitter)", href: "#", line: "l1" },
+  { id: "instagram", label: "Instagram", href: "#", line: "l4" },
+  { id: "linkedin", label: "LinkedIn", href: "#", line: "l3" },
 ];
 
 export type LineId = "l1" | "l2" | "l3" | "l4" | "l5" | "l6";
@@ -285,7 +294,7 @@ export const people: Person[] = [
   { name: "Rishabh", role: "Co-founder & CTO", line: "l6", initials: "R", based: "Remote", askAbout: "Architecture that survives growth", note: "Has opinions about your database indexes. Strong ones. Bring a whiteboard, a coffee and a slow query, and leave with a system that will not blink at ten times the traffic.", photo: "/team/rishabh.jpg" },
   { name: "Osho Bhardwaj", role: "Co-founder & CBO", line: "l1", initials: "OB", based: "Remote", askAbout: "From napkin sketch to a business that pays its bills", note: "Believes every big company began as a rough idea and a stubborn Monday. Bring yours, and leave with a plan, a price and a clear next step.", photo: "/team/osho-bhardwaj.jpg" },
   { name: "Ashish Dubey", role: "Lead, Marketing", line: "l5", initials: "A", based: "Remote", askAbout: "Campaigns that move revenue", note: "A/B tests their morning coffee. Every campaign gets a hypothesis, a number to beat and a post-mortem, so your budget goes where the revenue is, not where the opinions are.", photo: "/team/ashish.jpg" },
-  { name: "Triston Dsouza", role: "UI/UX Design Lead", line: "l4", initials: "TD", based: "Remote", askAbout: "Design systems that people actually use", note: "Will redesign the menu at dinner. Hates a confusing screen on principle, and will quietly fix it, then show the before and after like a magic trick.", photo: "/team/walker.jpg" },
+  { name: "Triston Dsouza", role: "UI/UX Design Lead", line: "l4", initials: "TD", based: "Remote", askAbout: "Design systems that people actually use", note: "Everyone calls this one Walker, and the name fits: every route gets walked end to end before a pixel ships. Will redesign the menu at dinner, and quietly fix any confusing screen on sight.", photo: "/team/walker.jpg" },
   { name: "Awanish Singh", role: "Lead, Backend Engineering", line: "l6", initials: "AS", based: "Remote", askAbout: "Services built to last", note: "Deploys on Fridays, fearlessly. Builds services that stay calm under load, with monitoring so thorough that most outages get fixed before anyone has noticed them.", photo: "/team/awanish-singh.jpg" },
   { name: "Sakshi Chauhan", role: "Lead, Front End Engineering", line: "l2", initials: "SC", based: "Remote", askAbout: "Interfaces that feel instant", note: "Counts every millisecond of paint. Believes a good interface is one you never wait for, and will happily trade a fancy effect for a faster first impression.", photo: "/team/sakshi-chauhan.jpg" },
   { name: "Tanishqa Bhardwaj", role: "HR Head", line: "l2", initials: "TB", based: "Remote", askAbout: "The people side of everything we build", note: "Hiring is only the start. She also runs onboarding, culture and team wellbeing, so the people behind your project stay happy, supported and sharp.", photo: "/team/tanishqa-bhardwaj.jpg" },

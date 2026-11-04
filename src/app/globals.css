@@ -492,3 +492,33 @@ html[data-booted] [aria-label="Loading CODA"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* the ticket's scissors: a double snip while it is hovered (about to cut), a fast steady snip while cutting */
+@keyframes snip-a {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  15%, 45% { transform: rotate(-30deg); }
+  30% { transform: rotate(0deg); }
+}
+@keyframes snip-b {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  15%, 45% { transform: rotate(30deg); }
+  30% { transform: rotate(0deg); }
+}
+@keyframes snip-fast-a {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-30deg); }
+}
+@keyframes snip-fast-b {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(30deg); }
+}
+.scissor-blade {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .scissor-blade-a { animation: snip-a 1.3s ease-in-out infinite; }
+  .group:hover .scissor-blade-b { animation: snip-b 1.3s ease-in-out infinite; }
+  .is-cutting .scissor-blade-a { animation: snip-fast-a 0.2s linear infinite !important; }
+  .is-cutting .scissor-blade-b { animation: snip-fast-b 0.2s linear infinite !important; }
+}

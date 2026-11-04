@@ -100,9 +100,7 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
             {/* light from the top corner */}
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgb(255_255_255/0.3),transparent_60%)]" />
 
-            <span className="relative font-mono text-[0.64rem] font-bold uppercase tracking-[0.22em] opacity-80">Ask me about</span>
-
-            <p className="relative mt-5 font-display text-[1.75rem] font-extrabold leading-[1.04] tracking-[-0.03em]">{person.askAbout}</p>
+            <p className="relative mt-1 font-display text-[1.75rem] font-extrabold leading-[1.04] tracking-[-0.03em]">{person.askAbout}</p>
             <p className="relative mt-4 text-[1rem] leading-snug opacity-90">
               <span aria-hidden="true" className="mr-0.5 font-display text-[1.3em] leading-none">&ldquo;</span>
               {person.note}
@@ -113,8 +111,10 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
               <span className="flex min-w-0 items-center gap-2">
                 <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-[#0c1120]" style={{ boxShadow: `0 0 0 2px ${onLine}` }}>
                   {person.photo ? (
+                    // a small copy of the portrait: the flipped face is painted as a 3D layer, which downscales a large photo
+                    // to this size badly and looks pixelated
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={person.photo} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
+                    <img src={person.photo.replace("/team/", "/team/thumb/")} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
                   ) : (
                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold" style={{ color: `var(--${line.id})` }}>
                       {person.initials}
@@ -242,8 +242,9 @@ export function People() {
       </div>
 
       <div className="relative mt-14 md:mt-20 md:px-[clamp(1rem,4vw,3.5rem)] md:py-8">
-        {/* on phones the passes scroll sideways, and a scroll row clips whatever hangs below it, so it gets room
-            for the cards' soft shadows (pulled back with a negative margin so the section spacing stays the same) */}
+        {/* on phones the passes scroll sideways, and a scroll row clips whatever hangs outside it: below, the cards'
+            soft shadows, and above, the top of a pass as it turns toward you mid-flip. So it gets room on both sides
+            (pulled back with negative margins so the section spacing stays the same) */}
         <ul className="gutter -mb-16 -mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 pt-10 [scrollbar-width:none] md:mx-auto md:mb-0 md:mt-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0 md:pt-0">
           {people.map((p) => (
             <Pass key={p.role} person={p} hover={hover} />

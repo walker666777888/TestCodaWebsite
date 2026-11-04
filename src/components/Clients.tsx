@@ -12,6 +12,9 @@ const initials = (name: string) =>
     .map((w) => w[0].toUpperCase())
     .join("");
 
+/** how many times the set of pills is laid end to end; one set can be narrower than a wide screen, so the loop needs several */
+const COPIES = 4;
+
 function Pill({ c, copy }: { c: Client; copy?: boolean }) {
   const line = lines.find((l) => l.id === c.line)!;
   const ink = line.onColor === "light" ? "#ffffff" : "#0c1120";
@@ -70,13 +73,16 @@ export function Clients() {
       const setX = gsap.quickSetter(track, "x", "px");
       const setY = bobs.map((el) => gsap.quickSetter(el, "y", "px"));
       const setR = bobs.map((el) => gsap.quickSetter(el, "rotate", "deg"));
-      let width = track.scrollWidth / 2;
+      let width = track.scrollWidth / COPIES;
       let x = 0;
       let boost = 0;
       let dir = 1;
       let rest = 1; // 1 = moving, 0 = paused on a pill
       let restTo = 1;
       let active = false;
+      // on touch screens the ribbon just drifts: scroll-speed boosts and a wave on every pill make the finger-driven
+      // page scroll stutter, and a phone has no hover to rest on
+      const lite = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
 
       const st = ScrollTrigger.create({
         trigger: root.current,
@@ -84,12 +90,13 @@ export function Clients() {
         end: "bottom top",
         onToggle: (self) => (active = self.isActive),
         onUpdate: (self) => {
+          if (lite) return;
           const v = self.getVelocity();
           if (Math.abs(v) > 40) dir = v < 0 ? -1 : 1;
           boost = Math.min(Math.abs(v) / 140, 12);
         },
       });
-      const onResize = () => (width = track.scrollWidth / 2);
+      const onResize = () => (width = track.scrollWidth / COPIES);
       window.addEventListener("resize", onResize);
 
       const tick = (time: number, dt: number) => {
@@ -99,6 +106,7 @@ export function Clients() {
         x -= dir * (0.8 + boost) * rest * (dt / 16.67);
         x = gsap.utils.wrap(-width, 0, x);
         setX(x);
+        if (lite) return;
         // the wave: every pill rides a sine, a beat behind its neighbour, with a slight lean
         const t = time * 1.6;
         bobs.forEach((_, i) => {
@@ -156,14 +164,14 @@ export function Clients() {
       </div>
 
       <div className="clients-rail relative mt-8 overflow-hidden py-6 md:mt-16 md:py-8 [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]">
-        <ul className="clients-track flex w-max items-center gap-3 pr-3 md:gap-4 md:pr-4">
+        <ul className="clients-track flex w-max items-center gap-3 pr-3 will-change-transform md:gap-4 md:pr-4">
           {clients.map((c) => (
             <Pill key={c.name} c={c} />
           ))}
-          {/* the same pills again so the loop has no seam */}
-          {clients.map((c) => (
-            <Pill key={`${c.name}-copy`} c={c} copy />
-          ))}
+          {/* the same pills again so the loop has no seam and no gap, even on a wide screen */}
+          {Array.from({ length: COPIES - 1 }, (_, n) =>
+            clients.map((c) => <Pill key={`${c.name}-copy${n}`} c={c} copy />),
+          )}
         </ul>
       </div>
     </section>

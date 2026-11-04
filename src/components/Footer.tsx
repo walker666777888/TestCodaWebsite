@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { lines, nav, site } from "@/lib/site";
+import { SocialLinks } from "./SocialLinks";
 
 const WORD = ["C", "O", "D", "A"];
 const letterColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)"];
@@ -62,8 +63,9 @@ export function Footer({ base = "" }: { base?: string } = {}) {
   };
 
   return (
-    <footer ref={root} className="gutter relative mt-[clamp(6rem,12vw,10rem)] overflow-hidden pb-8">
-      <div className="grid gap-12 border-t border-rule pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <footer ref={root} id="footer" className="gutter relative mt-[clamp(6rem,12vw,10rem)] overflow-hidden pb-8">
+      {/* above the wordmark, whose oversized letter boxes reach up under the last links and would catch their hover */}
+      <div className="relative z-10 grid gap-12 pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <p className="max-w-[16ch] font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold leading-[0.98] tracking-[-0.02em] [font-stretch:85%]">
           Every line leads back to you.
         </p>
@@ -129,7 +131,6 @@ export function Footer({ base = "" }: { base?: string } = {}) {
         </div>
       </div>
 
-
       {/* the wordmark: letters lean toward the pointer; the full stop is a station you can switch lines on */}
       <div className="relative mt-16 select-none">
         <p aria-label="CODA." className="whitespace-nowrap pb-[0.06em] font-display text-[clamp(5.5rem,27vw,27rem)] font-extrabold leading-[0.82] tracking-[-0.04em] [font-stretch:80%]">
@@ -168,6 +169,10 @@ export function Footer({ base = "" }: { base?: string } = {}) {
             <span className="absolute inset-0 rounded-full transition-colors duration-300" style={{ background: dotColors[dot] }} />
           </button>
         </p>
+        {/* the open space beside the wordmark: the profiles, stacked like stations on a vertical line */}
+        <nav aria-label="Social" className="absolute inset-y-0 right-0 flex items-center pr-1 sm:pr-4 lg:pr-10">
+          <SocialLinks vertical />
+        </nav>
         {canThrow && (
           <p aria-hidden="true" className="absolute bottom-full left-0 mb-3 font-mono text-xs tracking-[0.14em] text-ink-3">
             GO ON, THROW A LETTER

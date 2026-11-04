@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowDownRight, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { gsap, SplitText, useGSAP, onReady, prefersReducedMotion } from "@/lib/gsap";
 import { heroLines, heroStations, roundedPath } from "@/lib/geometry";
 import { MagneticButton } from "./MagneticButton";
@@ -239,13 +239,6 @@ export function Hero() {
             <MagneticButton href="#contact" variant="signal" dataOpenContact>
               Start a project <ArrowRight className="size-[1.1em]" strokeWidth={2.4} />
             </MagneticButton>
-            <a
-              href="#lines"
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-[0.95rem] font-medium text-ink transition-colors hover:text-ink-2"
-            >
-              See the lines
-              <ArrowDownRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-            </a>
           </div>
         </div>
       </div>

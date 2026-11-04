@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- links home are full page loads on purpose: the home page runs its own loader and scroll setup */
 
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, MessageCircle, Phone, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, Check, MessageCircle, Phone, TriangleAlert } from "lucide-react";
 import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { lines } from "@/lib/site";
 import { swastik, type Shot } from "@/lib/caseStudies";
@@ -97,9 +97,6 @@ export function SwastikStudy() {
         <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l2)", "dark") }}>
           <CaseBackdrop />
           <div className="relative mx-auto max-w-[80rem]">
-            <a href="/#work" className="cs-hero-fade inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
-              <ArrowLeft className="size-4" /> All work
-            </a>
             <p className="cs-hero-fade mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
               <span className="rounded-full border-2 border-current px-2.5 py-1">Case study {swastik.number}</span>
               {swastik.subtitle}
@@ -385,9 +382,6 @@ export function SwastikStudy() {
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-signal-ink text-signal">
                   <ArrowUpRight className="size-5" />
                 </span>
-              </a>
-              <a href="/#work" className="inline-flex min-h-14 items-center gap-2 rounded-full border border-ground/25 px-6 font-semibold transition-colors hover:bg-ground/10">
-                <ArrowLeft className="size-4" /> Back to all work
               </a>
             </div>
           </div>

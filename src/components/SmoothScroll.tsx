@@ -10,6 +10,9 @@ declare global {
   }
 }
 
+/** px left above the footer's first line when a link scrolls to it: clears the floating navbar with room to breathe */
+const FOOTER_CLEAR = 120;
+
 /** Lenis drives the scroll on desktop; touch devices keep native scrolling (fastest there). */
 export function SmoothScroll() {
   useEffect(() => {
@@ -37,7 +40,8 @@ export function SmoothScroll() {
       const el = document.querySelector(id);
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 1.4 });
+      // the footer has no padding of its own above its first line, so stop short of it to clear the navbar
+      lenis.scrollTo(el as HTMLElement, { offset: id === "#footer" ? -FOOTER_CLEAR : 0, duration: 1.4 });
       history.replaceState(null, "", id);
     };
     document.addEventListener("click", onClick);
@@ -83,7 +87,7 @@ export function SmoothScroll() {
         if (toHash) {
           const el = document.querySelector<HTMLElement>(hash);
           if (!el) return;
-          to = Math.round(el.getBoundingClientRect().top + window.scrollY);
+          to = Math.round(el.getBoundingClientRect().top + window.scrollY - (hash === "#footer" ? FOOTER_CLEAR : 0));
         }
         if (window.__lenis) window.__lenis.scrollTo(to, { immediate: true, force: true });
         else window.scrollTo(0, to);
