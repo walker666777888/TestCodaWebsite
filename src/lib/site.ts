@@ -291,7 +291,7 @@ export type Person = {
 };
 
 export const people: Person[] = [
-  { name: "Rishabh", role: "Co-founder & CTO", line: "l6", initials: "R", based: "Remote", askAbout: "Architecture that survives growth", note: "Has opinions about your database indexes. Strong ones. Bring a whiteboard, a coffee and a slow query, and leave with a system that will not blink at ten times the traffic.", photo: "/team/rishabh.jpg" },
+  { name: "Rishabh Gupta", role: "Co-founder & CTO", line: "l6", initials: "R", based: "Remote", askAbout: "Architecture that survives growth", note: "Has opinions about your database indexes. Strong ones. Bring a whiteboard, a coffee and a slow query, and leave with a system that will not blink at ten times the traffic.", photo: "/team/rishabh.jpg" },
   { name: "Osho Bhardwaj", role: "Co-founder & CBO", line: "l1", initials: "OB", based: "Remote", askAbout: "From napkin sketch to a business that pays its bills", note: "Believes every big company began as a rough idea and a stubborn Monday. Bring yours, and leave with a plan, a price and a clear next step.", photo: "/team/osho-bhardwaj.jpg" },
   { name: "Ashish Dubey", role: "Lead, Marketing", line: "l5", initials: "A", based: "Remote", askAbout: "Campaigns that move revenue", note: "A/B tests their morning coffee. Every campaign gets a hypothesis, a number to beat and a post-mortem, so your budget goes where the revenue is, not where the opinions are.", photo: "/team/ashish.jpg" },
   { name: "Triston Dsouza", role: "UI/UX Design Lead", line: "l4", initials: "TD", based: "Remote", askAbout: "Design systems that people actually use", note: "Everyone calls this one Walker, and the name fits: every route gets walked end to end before a pixel ships. Will redesign the menu at dinner, and quietly fix any confusing screen on sight.", photo: "/team/walker.jpg" },
@@ -319,7 +319,7 @@ export type Client = {
 export const clients: Client[] = [
   { name: "Whistleblower", person: "Prachi Dutta", line: "l6", logo: "/clients/tari-qa.png", logoFill: true, built: "An ethics hotline and case management platform" },
   { name: "Swastik Medical Centre", line: "l2", logo: "/clients/swastik.png", built: "An AI assistant for patient questions" },
-  { name: "Tari Q&A", person: "Kaushik Dutta", line: "l3", logo: "/clients/tari-qa.png", logoFill: true, built: "" },
+  { name: "TARI", person: "Kaushik Dutta", line: "l3", logo: "/clients/tari-qa.png", logoFill: true, built: "" },
   { name: "StickAround", person: "Anmol Gupta", role: "Founder", line: "l4", logo: "/clients/stickaround.png", logoFill: true, built: "Brand identity and a logo system" },
   { name: "FloraPark", person: "C.K Bhardwaj", role: "Founder", line: "l5", logo: "/clients/florapark.png", built: "Brand identity, visual design and content" },
 ];

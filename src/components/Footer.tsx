@@ -190,7 +190,7 @@ export function Footer({ base = "" }: { base?: string } = {}) {
 
       <div className="mt-8 flex flex-col-reverse gap-4 text-sm text-ink-2 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} CODA — {site.long}.
+          © {new Date().getFullYear()} CODA - {site.long}.
         </p>
         <button
           type="button"
