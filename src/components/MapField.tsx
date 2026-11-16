@@ -62,7 +62,7 @@ export function MapField({ viewBox, className = "" }: Props) {
       const small = window.matchMedia("(max-width: 767px)").matches;
       // phones have dense screens but a small canvas, so they can afford 2x and stay sharp;
       // the big desktop canvas stays at 1.5x to keep the frame rate up
-      const dpr = Math.min(window.devicePixelRatio || 1, small ? 2 : 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, small ? 2 : 1.25);
 
       let renderer: import("three").WebGLRenderer;
       try {
@@ -74,6 +74,9 @@ export function MapField({ viewBox, className = "" }: Props) {
       renderer.setClearColor(0x000000, 0);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      // the soft shadows are the costliest part of a frame: they refresh every other frame (see frame())
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
       renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
       host.appendChild(renderer.domElement);
 
@@ -379,6 +382,7 @@ export function MapField({ viewBox, className = "" }: Props) {
       let t = 0;
       let raf = 0;
       let running = false;
+      let frameNo = 0;
 
       const frame = () => {
         const dt = Math.min(0.05, clock.getDelta());
@@ -404,6 +408,7 @@ export function MapField({ viewBox, className = "" }: Props) {
         const sway = Math.sin(t * 0.22) * 0.03;
         rig.rotation.z += (-0.1 + tx * 0.07 + sway - rig.rotation.z) * 0.05;
         rig.rotation.x += (ty * 0.06 - rig.rotation.x) * 0.05;
+        if ((frameNo++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
         render();
         raf = requestAnimationFrame(frame);
       };
@@ -420,11 +425,12 @@ export function MapField({ viewBox, className = "" }: Props) {
       };
 
       let inView = true;
+      // once only a sliver of the hero is left under the next section, the loop rests so the scroll gets every frame
       const io = new IntersectionObserver(([e]) => {
-        inView = e.isIntersecting && e.boundingClientRect.width > 0;
+        inView = e.isIntersecting && e.boundingClientRect.width > 0 && e.intersectionRatio > 0.12;
         if (inView && !document.hidden && !switching) start();
         else stop();
-      });
+      }, { threshold: [0, 0.06, 0.12, 0.2] });
       const onVis = () => (document.hidden ? stop() : inView && start());
       document.addEventListener("visibilitychange", onVis);
       // the theme reveal gets every frame: hold the scene still while it plays

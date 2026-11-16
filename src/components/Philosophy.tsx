@@ -89,8 +89,7 @@ export function Philosophy() {
               start: "center center",
               end: () => `+=${window.innerHeight * 1.8}`,
               pin: true,
-              scrub: 0.7,
-              anticipatePin: 1,
+              scrub: true,
               invalidateOnRefresh: true,
             },
           });
@@ -224,7 +223,7 @@ export function Philosophy() {
 
       const deck = gsap.timeline({
         onUpdate: render,
-        scrollTrigger: { trigger: q(".r-pin")[0], start: "center center+=40", end: () => `+=${window.innerHeight * 5}`, pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: q(".r-pin")[0], start: "center center+=40", end: () => `+=${window.innerHeight * 5}`, pin: true, scrub: true, invalidateOnRefresh: true },
       });
       stns.forEach((stn, i) => {
         const to = (legStart[i] + legLen[i]) / total;

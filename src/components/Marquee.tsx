@@ -10,7 +10,7 @@ function Row({ words, dark }: { words: string[]; dark?: boolean }) {
   // three copies so the loop never shows a gap on ultra-wide screens
   const items = [...words, ...words, ...words];
   return (
-    <div className="marquee-track flex w-max items-center">
+    <div className="marquee-track flex w-max items-center will-change-transform [backface-visibility:hidden]">
       {items.map((w, i) => (
         <span key={i} className="flex items-center" aria-hidden={i >= words.length}>
           <span className="whitespace-nowrap px-[0.45em] font-display text-[clamp(2.2rem,6vw,5.2rem)] font-bold leading-[1.15] tracking-[-0.03em] [font-stretch:90%]">
@@ -84,10 +84,10 @@ export function Marquee() {
   return (
     <section ref={root} aria-label="What we do" className="relative overflow-hidden py-[clamp(4rem,9vw,8rem)]">
       <p className="sr-only">{marquee.join(", ")}</p>
-      <div className="relative -mx-[5%] -rotate-[3deg] bg-l3 py-[0.35em] text-white">
+      <div className="relative -mx-[5%] -rotate-[3deg] transform-gpu bg-l3 py-[0.35em] text-white">
         <Row words={marquee} dark />
       </div>
-      <div className="relative -mx-[5%] -mt-[0.2em] rotate-[2deg] bg-l5 py-[0.35em] text-[#0c1120]">
+      <div className="relative -mx-[5%] -mt-[0.2em] rotate-[2deg] transform-gpu bg-l5 py-[0.35em] text-[#0c1120]">
         <Row words={[...marquee].reverse()} dark />
       </div>
     </section>

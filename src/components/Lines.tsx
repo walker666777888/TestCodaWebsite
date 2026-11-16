@@ -10,7 +10,7 @@ function Panel({ line, index }: { line: Line; index: number }) {
   const c = `var(--${line.id})`;
   return (
     <article
-      className="line-panel sticky flex min-h-[78svh] w-full shrink-0 flex-col overflow-hidden rounded-[1.75rem] p-6 sm:p-9 lg:static lg:h-[min(78svh,760px)] lg:min-h-0 lg:w-[min(74vw,1080px)] lg:rounded-[2.25rem] lg:p-12"
+      className="line-panel sticky flex transform-gpu will-change-transform min-h-[78svh] w-full shrink-0 flex-col overflow-hidden rounded-[1.75rem] p-6 sm:p-9 lg:static lg:h-[min(78svh,760px)] lg:min-h-0 lg:w-[min(74vw,1080px)] lg:rounded-[2.25rem] lg:p-12"
       style={{ background: `var(--${line.id})`, color: fg, top: `calc(5rem + ${index * 0.9}rem)` }}
       aria-labelledby={`line-${line.id}`}
     >
@@ -22,9 +22,10 @@ function Panel({ line, index }: { line: Line; index: number }) {
           srcSet={[800, 1400, 2000].map((w) => `https://images.unsplash.com/photo-${line.photo}?auto=format&fit=crop&w=${w}&q=75 ${w}w`).join(", ")}
           sizes="(min-width: 1024px) 74vw, 100vw"
           alt=""
-          loading="lazy"
+          loading="eager"
           decoding="async"
-          className="line-photo absolute inset-0 h-full w-full scale-110 object-cover grayscale contrast-[1.15] mix-blend-multiply"
+          fetchPriority="low"
+          className="line-photo absolute inset-0 h-full w-full scale-110 transform-gpu object-cover grayscale contrast-[1.15] mix-blend-multiply will-change-transform"
         />
         {/* scrims in the line colour keep every word readable: solid under the copy, open where the photo leads */}
         <div
@@ -113,9 +114,9 @@ export function Lines() {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
-            scrub: reduce ? true : 0.8,
+            // Lenis already smooths the scroll; a second lag on top makes the ride overshoot and the release snap
+            scrub: true,
             invalidateOnRefresh: true,
-            anticipatePin: 1,
           },
         });
 
@@ -167,13 +168,23 @@ export function Lines() {
 
   // refresh after fonts load so pin distances are right
   useGSAP(() => {
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // pin distances depend on fonts and photos: measure once they have all landed, so nothing shifts mid-scroll
+    let dead = false;
+    const refresh = () => !dead && ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    const imgs = Array.from(root.current?.querySelectorAll<HTMLImageElement>(".line-photo") ?? []);
+    Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(refresh);
+    if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
+    return () => {
+      dead = true;
+      window.removeEventListener("load", refresh);
+    };
   });
 
   return (
     <section ref={root} id="lines" aria-labelledby="lines-title" className="relative">
       <div className="lines-pin relative lg:flex lg:h-[100svh] lg:items-center lg:overflow-hidden">
-        <div className="lines-track gutter flex flex-col gap-5 pb-16 lg:flex-row lg:items-center lg:gap-8 lg:pb-0 lg:pr-[12vw]">
+        <div className="lines-track gutter flex will-change-transform flex-col gap-5 pb-16 lg:flex-row lg:items-center lg:gap-8 lg:pb-0 lg:pr-[12vw]">
           <div className="flex shrink-0 flex-col justify-center pb-8 pt-4 lg:w-[min(36vw,520px)] lg:pb-0 lg:pr-6 lg:pt-0">
             <h2 id="lines-title" className="font-display text-[clamp(3rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-[-0.04em] [font-stretch:85%]">
               Six lines.

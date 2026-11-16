@@ -6,6 +6,7 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { lines, nav, site } from "@/lib/site";
 import { SocialLinks } from "./SocialLinks";
+import { FooterBackdrop } from "./FooterBackdrop";
 
 const WORD = ["C", "O", "D", "A"];
 const letterColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)"];
@@ -63,7 +64,8 @@ export function Footer({ base = "" }: { base?: string } = {}) {
   };
 
   return (
-    <footer ref={root} id="footer" className="gutter relative mt-[clamp(6rem,12vw,10rem)] overflow-hidden pb-8">
+    <footer ref={root} id="footer" className="gutter relative isolate mt-[clamp(6rem,12vw,10rem)] overflow-hidden pb-8">
+      <FooterBackdrop />
       {/* above the wordmark, whose oversized letter boxes reach up under the last links and would catch their hover */}
       <div className="relative z-10 grid gap-12 pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <p className="max-w-[16ch] font-display text-[clamp(2rem,4vw,3.4rem)] font-extrabold leading-[0.98] tracking-[-0.02em] [font-stretch:85%]">

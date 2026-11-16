@@ -27,6 +27,10 @@ export function SmoothScroll() {
     if (document.documentElement.dataset.ready !== "true") lenis.stop();
 
     lenis.on("scroll", ScrollTrigger.update);
+    // every pinned section measures itself again once images and fonts have settled, so none shifts mid-scroll
+    const settle = () => window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    if (document.readyState === "complete") settle();
+    else window.addEventListener("load", settle, { once: true });
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -48,6 +52,7 @@ export function SmoothScroll() {
 
     return () => {
       document.removeEventListener("click", onClick);
+      window.removeEventListener("load", settle);
       gsap.ticker.remove(tick);
       lenis.destroy();
       delete window.__lenis;

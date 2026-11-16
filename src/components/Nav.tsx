@@ -8,7 +8,6 @@ import { lines, nav, site } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
 // each section owns a line colour (the same mapping the route rail uses)
 const navColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--l6)"];
-const WASH = `linear-gradient(90deg, ${lines.map((l) => `var(--${l.id})`).join(", ")})`;
 const PROGRESS = `linear-gradient(90deg, ${lines.map((l, i) => `var(--${l.id}) ${(i / lines.length) * 100}% ${((i + 1) / lines.length) * 100}%`).join(", ")})`;
 
 /**
@@ -123,7 +122,7 @@ export function Nav({ base = "" }: { base?: string } = {}) {
           aria-label="Primary"
           className={`pointer-events-auto relative isolate mx-auto flex h-16 items-center justify-between gap-4 overflow-hidden rounded-full border transition-[max-width,background-color,border-color,box-shadow,padding] duration-500 ease-[var(--ease-out)] ${
             capsule
-              ? `max-w-[68rem] ${lit6 ? "border-transparent" : "border-rule"} bg-ground/45 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] backdrop-blur-[48px] backdrop-saturate-[1.9]`
+              ? `max-w-[68rem] ${lit6 ? "border-transparent" : "border-rule"} bg-ground/70 pl-5 pr-2 ${lit6 ? "nav-arrived" : "shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)]"} backdrop-blur-[16px] backdrop-saturate-[1.4] transform-gpu`
               : "max-w-[100rem] border-transparent bg-transparent px-[clamp(0.25rem,2.5vw,2.5rem)]"
           }`}
         >
@@ -135,7 +134,10 @@ export function Nav({ base = "" }: { base?: string } = {}) {
 
           {/* links with a gliding, colour-coded highlight */}
           <LayoutGroup>
-            <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex" onMouseLeave={() => setHover(null)}>
+            <ul
+              className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex"
+              onMouseLeave={() => setHover(null)}
+            >
               {nav.map((item, i) => (
                 <li key={item.href} className="relative">
                   {lit === i && (
@@ -174,7 +176,7 @@ export function Nav({ base = "" }: { base?: string } = {}) {
             <a
               href="#contact"
               data-open-contact
-              className="group hidden min-h-11 items-center gap-2 rounded-full bg-ink pl-5 pr-1.5 text-[0.92rem] font-semibold text-ground transition-transform duration-300 active:scale-[0.97] sm:inline-flex"
+              className={`group hidden min-h-11 items-center gap-2 rounded-full bg-ink pl-5 pr-1.5 text-[0.92rem] font-semibold text-ground transition-transform duration-300 active:scale-[0.97] sm:inline-flex ${lit6 ? "nav-cta-glow" : ""}`}
             >
               Start a build
               <span className="relative inline-flex size-8 items-center justify-center rounded-full bg-signal text-signal-ink transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[-45deg]">
@@ -196,20 +198,18 @@ export function Nav({ base = "" }: { base?: string } = {}) {
             </button>
           </div>
 
-          {/* end of the line: the whole capsule lights up in the six line colours. A slowly turning
-              ring traces its edge, and a faint wash of the same colours tints the glass behind the links. */}
+          {/* end of the line: the capsule comes alive in the six line colours. A vivid ring turns around its edge,
+              the glass is tinted through the spectrum, and the sheen sweeps across. */}
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 -z-10 rounded-full transition-opacity duration-700 ease-[var(--ease-out)] ${lit6 ? "opacity-100" : "opacity-0"}`}
           >
-            <span className="absolute inset-0 rounded-full opacity-[0.14] dark:opacity-[0.15]" style={{ background: WASH }} />
+            <span className="nav-spectrum absolute inset-0 rounded-full" />
             <span className="nav-ring absolute inset-0 rounded-full" />
-            {/* a bright little train lapping the ring */}
-            <span className="nav-ring nav-ring-train absolute inset-0 rounded-full" />
-            {/* the arrival sheen */}
+            <span className="nav-ring nav-ring-glow absolute inset-0 rounded-full" />
             <span
               ref={shine}
-              className="absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent opacity-0 dark:via-white/20"
+              className="absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent opacity-0 dark:via-white/25"
             />
           </span>
 

@@ -8,6 +8,12 @@ import { lines, people, type Person } from "@/lib/site";
 
 function Pass({ person, hover }: { person: Person; hover: boolean }) {
   const [flipped, setFlipped] = useState(false);
+  const intent = useRef<number | null>(null);
+  const later = (fn: () => void, ms: number) => {
+    if (intent.current) window.clearTimeout(intent.current);
+    intent.current = window.setTimeout(fn, ms);
+  };
+  useEffect(() => () => { if (intent.current) window.clearTimeout(intent.current); }, []);
   const reduce = useReducedMotion();
   const line = lines.find((l) => l.id === person.line)!;
   const onLine = line.onColor === "light" ? "#ffffff" : "#0c1120";
@@ -18,8 +24,8 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
         type="button"
         onClick={() => !hover && setFlipped((f) => !f)}
         // on a mouse the pass flips as you rest on it and flips back as you leave; touch taps instead
-        onPointerEnter={(e) => hover && e.pointerType === "mouse" && setFlipped(true)}
-        onPointerLeave={(e) => hover && e.pointerType === "mouse" && setFlipped(false)}
+        onPointerEnter={(e) => hover && e.pointerType === "mouse" && later(() => setFlipped(true), 40)}
+        onPointerLeave={(e) => hover && e.pointerType === "mouse" && later(() => setFlipped(false), 30)}
         onPointerMove={(e) => {
           // the foil follows the pointer
           const r = e.currentTarget.getBoundingClientRect();
@@ -33,7 +39,9 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
         <motion.div
           className="relative aspect-[5/7] w-full [transform-style:preserve-3d]"
           animate={{ rotateY: flipped ? 180 : 0 }}
-          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 160, damping: 20 }}
+          // quick but even: eases in, glides, and stops dead on 180 with no overshoot or wobble
+          transition={reduce ? { duration: 0 } : { duration: 0.5, ease: [0.45, 0, 0.15, 1] }}
+          style={{ willChange: "transform" }}
         >
           {/* front: the photo fills the pass; a fade of their line colour carries the name */}
           <div
@@ -72,7 +80,7 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
 
             {/* frosted chips */}
             <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-              <span className="rounded-full bg-black/30 px-2.5 py-1 font-mono text-[0.6rem] font-bold tracking-[0.18em] text-white backdrop-blur-md">
+              <span className="rounded-full bg-black/45 px-2.5 py-1 font-mono text-[0.6rem] font-bold tracking-[0.18em] text-white">
                 CODA · CITIZEN
               </span>
             </div>
@@ -89,7 +97,7 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
             </div>
 
             {/* a soft foil that follows the pointer */}
-            <span aria-hidden="true" className="pass-holo pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-70" />
+            <span aria-hidden="true" className={`pass-holo pointer-events-none absolute inset-0 transition-opacity duration-300 ${flipped ? "opacity-0" : "opacity-0 group-hover:opacity-70"}`} />
           </div>
 
           {/* back: the whole pass in the person's line colour, their topic big, and a frosted footer with who they are */}
@@ -107,7 +115,7 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
             </p>
 
             {/* who they are, and the way back to the front */}
-            <div className="relative mt-auto flex items-center justify-between gap-3 rounded-full bg-[color-mix(in_oklab,currentColor_12%,transparent)] p-2 backdrop-blur-md">
+            <div className="relative mt-auto flex items-center justify-between gap-3 rounded-full bg-[color-mix(in_oklab,currentColor_12%,transparent)] p-2">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-[#0c1120]" style={{ boxShadow: `0 0 0 2px ${onLine}` }}>
                   {person.photo ? (

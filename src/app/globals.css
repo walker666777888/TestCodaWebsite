@@ -256,34 +256,52 @@ html.theme-fade * {
   transform: scale(var(--p, 1));
 }
 
-/* navbar at the end of the line: a six-colour ring that slowly turns around the capsule edge */
+/* navbar at the end of the line: the capsule comes alive in the six line colours, kept soft and refined */
 @property --ring-a {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
+.nav-arrived {
+  /* a whisper of colour pooled under the capsule: cobalt left, magenta right, lime below */
+  box-shadow:
+    -16px 12px 36px -18px color-mix(in srgb, var(--l1) 38%, transparent),
+    16px 12px 36px -18px color-mix(in srgb, var(--l4) 34%, transparent),
+    0 18px 40px -20px color-mix(in srgb, var(--signal) 30%, transparent);
+}
+.nav-spectrum {
+  /* the glass carries a faint spectrum, barely there */
+  background: linear-gradient(100deg, color-mix(in srgb, var(--l1) 10%, transparent), color-mix(in srgb, var(--l3) 9%, transparent) 24%, color-mix(in srgb, var(--l4) 9%, transparent) 46%, color-mix(in srgb, var(--l5) 9%, transparent) 72%, color-mix(in srgb, var(--l6) 10%, transparent));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.38);
+}
 .nav-ring {
-  padding: 1.5px;
-  background: conic-gradient(from var(--ring-a), var(--l1), var(--l2), var(--l3), var(--l4), var(--l5), var(--l6), var(--l1));
+  padding: 1px;
+  opacity: 0.75;
+  background: conic-gradient(from var(--ring-a), var(--l1), var(--l3), var(--l4), var(--l2), var(--l5), var(--l6), var(--l1));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: nav-ring 7s linear infinite;
+  animation: nav-ring 10s linear infinite;
 }
 @keyframes nav-ring {
   to {
     --ring-a: 360deg;
   }
 }
-/* the train: a short bright segment lapping the ring faster than the colours turn */
-.nav-ring-train {
-  padding: 2px;
-  background: conic-gradient(from var(--ring-a), transparent 0 86%, var(--ink) 93%, transparent 97%);
-  animation-duration: 2.6s;
-  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+/* the same ring, wider and fainter, so the edge seems to glow softly */
+.nav-ring-glow {
+  padding: 5px;
+  opacity: 0.16;
 }
-[data-theme="dark"] .nav-ring-train {
-  background: conic-gradient(from var(--ring-a), transparent 0 86%, #fff 93%, transparent 97%);
+/* the call to action breathes a gentle lime glow */
+.nav-cta-glow {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 38%, transparent), 0 0 20px 0 color-mix(in srgb, var(--signal) 28%, transparent);
+  animation: nav-cta-glow 3.4s ease-in-out infinite;
+}
+@keyframes nav-cta-glow {
+  50% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 55%, transparent), 0 0 30px 2px color-mix(in srgb, var(--signal) 40%, transparent);
+  }
 }
 /* a beacon around the "Start a build" arrow while you're at the end of the line */
 .nav-beacon {
@@ -302,10 +320,10 @@ html.theme-fade * {
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-ring,
+  .nav-cta-glow,
   .nav-beacon {
     animation: none;
   }
-  .nav-ring-train,
   .nav-beacon {
     display: none;
   }

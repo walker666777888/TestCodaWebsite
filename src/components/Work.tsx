@@ -65,12 +65,19 @@ export function Work() {
     () => {
       if (prefersReducedMotion()) return;
       gsap.utils.toArray<HTMLElement>(".work-card").forEach((card) => {
-        gsap.from(card, {
-          y: 80,
-          clipPath: "inset(12% 6% 0% 6% round 2rem)",
-          duration: 1.4,
-          scrollTrigger: { trigger: card, start: "top 88%" },
-        });
+        // a calm fade-and-rise, once: no mask, so nothing is ever cropped mid-scroll
+        gsap.fromTo(
+          card,
+          { autoAlpha: 0, y: 36 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.9,
+            ease: "power2.out",
+            clearProps: "transform,opacity,visibility",
+            scrollTrigger: { trigger: card, start: "top 92%", once: true },
+          },
+        );
         const media = card.querySelector(".work-media");
         if (media) {
           gsap.fromTo(

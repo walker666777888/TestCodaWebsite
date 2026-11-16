@@ -10,6 +10,8 @@ import { useGSAP } from "@gsap/react";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin, useGSAP);
   gsap.defaults({ ease: "expo.out", duration: 1 });
+  // fewer redundant enter/leave callbacks while a fast scroll skips past many triggers
+  ScrollTrigger.config({ limitCallbacks: true });
 }
 
 export const prefersReducedMotion = () =>
