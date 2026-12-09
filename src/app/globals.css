@@ -256,6 +256,19 @@ html.theme-fade * {
   transform: scale(var(--p, 1));
 }
 
+/* lite tier (lib/perf.ts): no live blur behind the floating bars. Re-blurring the page under them on every scroll
+   frame is the single most expensive effect for a browser drawing without the GPU; a near-solid fill reads the same */
+html[data-perf="lite"] .nav-glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: color-mix(in srgb, var(--ground) 95%, transparent) !important;
+}
+html[data-perf="lite"] .nav-glass-dim {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: rgb(9 12 23 / 0.94) !important;
+}
+
 /* people passes: layers made ahead of the flip while the section is near (People.tsx toggles .passes-warm) */
 .passes-warm .pass-card {
   will-change: transform;

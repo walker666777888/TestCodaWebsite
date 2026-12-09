@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { lines } from "@/lib/site";
+import { isLite, onLite } from "@/lib/perf";
 
 const CLICKABLE = "a, button, [role='button'], [data-open-contact], label, summary, select";
 const TYPING = "input, textarea, [contenteditable='true']";
@@ -18,7 +19,8 @@ export function Cursor() {
   const cars = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches || prefersReducedMotion()) return;
+    // lite tier (lib/perf.ts): the system arrow, no train following it every frame
+    if (!window.matchMedia("(pointer: fine)").matches || prefersReducedMotion() || isLite()) return;
     const html = document.documentElement;
     const head = engine.current!;
     const tag = label.current!;
@@ -122,12 +124,21 @@ export function Cursor() {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     document.documentElement.addEventListener("pointerleave", onLeave);
-    return () => {
+    let off = false;
+    const teardown = () => {
+      if (off) return;
+      off = true;
       gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       html.classList.remove("has-cursor");
+      show(false);
+    };
+    const offLite = onLite(teardown);
+    return () => {
+      offLite();
+      teardown();
     };
   }, []);
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isLite, onLite } from "@/lib/perf";
 
 /**
  * Shared engine for the footer's shader backdrops. A variant supplies only its `main()`; everything else is here.
@@ -162,7 +163,7 @@ export function ShaderBackdrop({ frag, scale = 0.4, strengthDark = 0.78, strengt
       draw(clock);
     };
     const start = () => {
-      if (running || reduce) return;
+      if (running || reduce || isLite()) return;
       running = true;
       prev = performance.now();
       raf = requestAnimationFrame(loop);
@@ -179,6 +180,8 @@ export function ShaderBackdrop({ frag, scale = 0.4, strengthDark = 0.78, strengt
       else stop();
     });
     io.observe(wrap);
+    // lite tier (lib/perf.ts): the silk holds one still frame
+    const offLite = onLite(stop);
     const onVis = () => (document.hidden ? stop() : inView && start());
     document.addEventListener("visibilitychange", onVis);
 
@@ -188,6 +191,7 @@ export function ShaderBackdrop({ frag, scale = 0.4, strengthDark = 0.78, strengt
 
     return () => {
       stop();
+      offLite();
       io.disconnect();
       ro.disconnect();
       mo.disconnect();

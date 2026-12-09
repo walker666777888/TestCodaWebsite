@@ -80,8 +80,8 @@ export const viewport: Viewport = {
   ],
 };
 
-// Sets the theme before first paint so there is no flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('coda-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}try{var n=performance.getEntriesByType('navigation')[0];if(sessionStorage.getItem('coda-booted')==='1'&&!(n&&n.type==='reload'))document.documentElement.dataset.booted='1'}catch(e){}})();`;
+// Sets the theme before first paint so there is no flash, and the performance tier's cheap signals (see lib/perf.ts).
+const themeScript = `(function(){try{var t=localStorage.getItem('coda-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}try{var q=new URLSearchParams(location.search).get('perf'),c=navigator.connection,h=navigator.hardwareConcurrency||8,p=q==='full'?'full-forced':q==='lite'||sessionStorage.getItem('coda-perf')==='lite'||(c&&c.saveData)||h<=2?'lite':'';if(p)document.documentElement.dataset.perf=p}catch(e){}try{var n=performance.getEntriesByType('navigation')[0];if(sessionStorage.getItem('coda-booted')==='1'&&!(n&&n.type==='reload'))document.documentElement.dataset.booted='1'}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

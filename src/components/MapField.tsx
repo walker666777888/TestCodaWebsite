@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { heroLines, heroStations, sampleRoute } from "@/lib/geometry";
 import { onReady } from "@/lib/gsap";
+import { isLite, onLite } from "@/lib/perf";
 
 type Props = {
   /** the slice of the 1600×900 map to show: [x, y, w, h], cropped like preserveAspectRatio="xMidYMid slice" */
@@ -58,7 +59,8 @@ export function MapField({ viewBox, className = "" }: Props) {
       const THREE = await import("three");
       if (disposed) return;
 
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // lite tier (lib/perf.ts) is treated like reduced motion: the model is built whole and drawn once, no loop
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || isLite();
       const small = window.matchMedia("(max-width: 767px)").matches;
       // phones have dense screens but a small canvas, so they can afford 2x and stay sharp;
       // the big desktop canvas renders at 1x (antialiased) to keep the frame rate up
@@ -101,7 +103,7 @@ export function MapField({ viewBox, className = "" }: Props) {
       const sun = new THREE.DirectionalLight(0xffffff, 2.2);
       sun.position.set(-5, -4, 11);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+      sun.shadow.mapSize.setScalar(reduce ? 1024 : small ? 1024 : 2048);
       sun.shadow.camera.left = -14;
       sun.shadow.camera.right = 14;
       sun.shadow.camera.top = 10;
@@ -414,7 +416,7 @@ export function MapField({ viewBox, className = "" }: Props) {
       };
       const start = () => {
         // nothing animates behind the loader: the hero's loop starts when the page is revealed
-      if (running || reduce || document.documentElement.dataset.ready !== "true") return;
+      if (running || reduce || isLite() || document.documentElement.dataset.ready !== "true") return;
         running = true;
         clock.getDelta();
         raf = requestAnimationFrame(frame);
@@ -464,6 +466,16 @@ export function MapField({ viewBox, className = "" }: Props) {
       };
       window.addEventListener("coda:theme-switch", onThemeSwitch);
 
+      // a page that turns lite mid-visit stops the loop and settles the model in its finished state, drawn once
+      const offLite = onLite(() => {
+        stop();
+        ribbons.forEach((m) => (m.scale.z = 1));
+        hub.scale.z = 1;
+        stations.forEach((g) => g.scale.setScalar(1));
+        trains.forEach((tr) => ((tr.mesh.visible = true), placeTrain(tr)));
+        renderer.shadowMap.needsUpdate = true;
+        render();
+      });
       ro.observe(host);
       io.observe(host);
       resize();
@@ -479,6 +491,7 @@ export function MapField({ viewBox, className = "" }: Props) {
 
       cleanup = () => {
         stop();
+        offLite();
         offReady();
         ro.disconnect();
         io.disconnect();

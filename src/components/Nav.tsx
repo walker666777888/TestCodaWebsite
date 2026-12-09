@@ -91,7 +91,7 @@ export function Nav({ base = "" }: { base?: string } = {}) {
           aria-label="Primary"
           className={`pointer-events-auto relative isolate mx-auto flex h-16 items-center justify-between gap-4 overflow-hidden rounded-full border transition-[max-width,background-color,border-color,box-shadow,padding] duration-500 ease-[var(--ease-out)] ${
             capsule
-              ? `max-w-[68rem] border-rule bg-ground/70 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] backdrop-blur-[16px] backdrop-saturate-[1.4] transform-gpu`
+              ? `max-w-[68rem] border-rule bg-ground/70 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] nav-glass backdrop-blur-[16px] backdrop-saturate-[1.4] transform-gpu`
               : "max-w-[100rem] border-transparent bg-transparent px-[clamp(0.25rem,2.5vw,2.5rem)]"
           }`}
         >

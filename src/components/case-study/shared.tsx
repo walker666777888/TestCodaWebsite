@@ -228,7 +228,7 @@ export function Lightbox({ shot, onClose }: { shot: Shot | null; onClose: () => 
           role="dialog"
           aria-modal="true"
           aria-label={shot.alt}
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-[#090c17]/85 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-[#090c17]/85 p-4 nav-glass-dim backdrop-blur-sm sm:p-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -294,7 +294,7 @@ export function CaseBar({
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
       <nav
         aria-label="Case study"
-        className="relative mx-auto flex h-16 max-w-[68rem] items-center justify-between gap-4 overflow-hidden rounded-full border border-rule bg-ground/80 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] backdrop-blur-xl backdrop-saturate-150"
+        className="relative mx-auto flex h-16 max-w-[68rem] items-center justify-between gap-4 overflow-hidden rounded-full border border-rule bg-ground/80 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] nav-glass backdrop-blur-xl backdrop-saturate-150"
       >
         <a href="/" className="group flex items-baseline font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:85%]" aria-label="CODA home">
           CODA
