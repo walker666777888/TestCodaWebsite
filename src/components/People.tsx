@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { Hand, RotateCcw } from "lucide-react";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { lines, people, type Person } from "@/lib/site";
@@ -9,20 +8,11 @@ import { lines, people, type Person } from "@/lib/site";
 function Pass({ person, hover }: { person: Person; hover: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const intent = useRef<number | null>(null);
-  const holo = useRef<HTMLSpanElement>(null);
-  const frame = useRef(0);
   const later = (fn: () => void, ms: number) => {
     if (intent.current) window.clearTimeout(intent.current);
     intent.current = window.setTimeout(fn, ms);
   };
-  useEffect(
-    () => () => {
-      if (intent.current) window.clearTimeout(intent.current);
-      cancelAnimationFrame(frame.current);
-    },
-    [],
-  );
-  const reduce = useReducedMotion();
+  useEffect(() => () => { if (intent.current) window.clearTimeout(intent.current); }, []);
   const line = lines.find((l) => l.id === person.line)!;
   const onLine = line.onColor === "light" ? "#ffffff" : "#0c1120";
 
@@ -34,28 +24,18 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
         // on a mouse the pass flips as you rest on it and flips back as you leave; touch taps instead
         onPointerEnter={(e) => hover && e.pointerType === "mouse" && later(() => setFlipped(true), 40)}
         onPointerLeave={(e) => hover && e.pointerType === "mouse" && later(() => setFlipped(false), 30)}
-        onPointerMove={(e) => {
-          // the foil follows the pointer: once per frame, and only on the foil itself so the rest of the pass
-          // is not restyled on every mouse event
-          if (!hover || flipped) return;
-          const { clientX, clientY, currentTarget } = e;
-          cancelAnimationFrame(frame.current);
-          frame.current = requestAnimationFrame(() => {
-            const r = currentTarget.getBoundingClientRect();
-            holo.current?.style.setProperty("--mx", `${((clientX - r.left) / r.width) * 100}%`);
-            holo.current?.style.setProperty("--my", `${((clientY - r.top) / r.height) * 100}%`);
-          });
-        }}
         aria-pressed={flipped}
         aria-label={`${person.name ? `${person.name}, ` : ""}${person.role}. ${flipped ? "Showing details. Press to see the front." : "Press to see more."}`}
         className="group relative block w-full text-left [perspective:1200px]"
       >
-        <motion.div
-          // one shadow on the turning card itself (not one per face), so it narrows and turns with the pass
-          className="relative aspect-[5/7] w-full rounded-[1.5rem] shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] [transform-style:preserve-3d]"
-          animate={{ rotateY: flipped ? 180 : 0 }}
-          // quick but even: eases in, glides, and stops dead on 180 with no overshoot or wobble
-          transition={reduce ? { duration: 0 } : { duration: 0.5, ease: [0.45, 0, 0.15, 1] }}
+        {/* The turn is a CSS transition on transform, so it runs on the compositor and never waits on the main thread
+            (smooth scroll, cursor, React). The passes are promoted to GPU layers while the section is near the screen
+            (.passes-warm), so a flip starts on layers that are already painted instead of creating them mid-turn.
+            Quick but even: eases in, glides, and stops dead on 180 with no overshoot. One shadow on the turning card
+            itself, so it narrows and turns with the pass. */}
+        <div
+          className="pass-card relative aspect-[5/7] w-full rounded-[1.5rem] shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] transition-transform duration-500 ease-[cubic-bezier(0.45,0,0.15,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
+          style={{ transform: `rotateY(${flipped ? 180 : 0}deg)` }}
         >
           {/* front: the photo fills the pass; a fade of their line colour carries the name */}
           <div
@@ -110,8 +90,6 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
               )}
             </div>
 
-            {/* a soft foil that follows the pointer */}
-            <span ref={holo} aria-hidden="true" className={`pass-holo pointer-events-none absolute inset-0 transition-opacity duration-300 ${flipped ? "opacity-0" : "opacity-0 group-hover:opacity-70"}`} />
           </div>
 
           {/* back: the whole pass in the person's line colour, their topic big, and a frosted footer with who they are */}
@@ -158,7 +136,7 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
               </span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </button>
     </li>
   );
@@ -221,6 +199,16 @@ export function People() {
     { scope: title },
   );
 
+  // passes hold GPU layers only while the section is on or near the screen
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("passes-warm", e.isIntersecting), { rootMargin: "50% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine) and (min-width: 768px)");
     const set = () => setHover(mq.matches);
@@ -250,7 +238,7 @@ export function People() {
         {/* on phones the passes scroll sideways, and a scroll row clips whatever hangs outside it: below, the cards'
             soft shadows, and above, the top of a pass as it turns toward you mid-flip. So it gets room on both sides
             (pulled back with negative margins so the section spacing stays the same) */}
-        <ul className="gutter -mb-16 -mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 pt-10 [scrollbar-width:none] md:mx-auto md:mb-0 md:mt-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0 md:pt-0">
+        <ul ref={list} className="gutter -mb-16 -mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-20 pt-10 [scrollbar-width:none] md:mx-auto md:mb-0 md:mt-0 md:max-w-[62rem] md:flex-wrap md:justify-center md:gap-x-6 md:gap-y-16 md:overflow-visible md:px-0 md:pb-0 md:pt-0">
           {people.map((p) => (
             <Pass key={p.role} person={p} hover={hover} />
           ))}

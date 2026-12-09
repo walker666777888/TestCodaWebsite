@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { animate, motion, useMotionValue } from "motion/react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { lines, nav, site } from "@/lib/site";
@@ -13,6 +13,82 @@ const letterColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)"];
 const letterTilt = [-6, 5, -4, 7];
 
 const dotColors = ["var(--l2)", "var(--l1)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--l6)"];
+
+/**
+ * One throwable letter. The browser's own text drag can steal the pointer mid-throw (pointercancel), which leaves
+ * the letter stranded, tilted, on top of its neighbours. So native dragging is blocked, and whenever a throw ends
+ * in any way (released, cancelled, window lost focus) the letter is sent home and straightened.
+ */
+function Letter({ ch, i, canThrow }: { ch: string; i: number; canThrow: boolean }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotate = useMotionValue(0);
+  const scale = useMotionValue(1);
+  const holder = useRef<HTMLSpanElement>(null);
+  const dragging = useRef(false);
+
+  useEffect(() => {
+    if (!canThrow) return;
+    let timer = 0;
+    const home = () => {
+      window.clearTimeout(timer);
+      // after the spring has had its turn, anything still out of place is put back
+      timer = window.setTimeout(() => {
+        if (dragging.current) return;
+        const spring = { type: "spring", stiffness: 260, damping: 18 } as const;
+        if (Math.abs(x.get()) + Math.abs(y.get()) > 0.5) {
+          animate(x, 0, spring);
+          animate(y, 0, spring);
+        }
+        // a letter still under the pointer keeps its hover lean
+        if (!holder.current?.matches(":hover") && (rotate.get() !== 0 || scale.get() !== 1)) {
+          animate(rotate, 0, spring);
+          animate(scale, 1, spring);
+        }
+        if (holder.current) holder.current.style.zIndex = "";
+      }, 900);
+    };
+    const settle = () => {
+      dragging.current = false;
+      home();
+    };
+    window.addEventListener("pointerup", settle);
+    window.addEventListener("pointercancel", settle);
+    window.addEventListener("blur", settle);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerup", settle);
+      window.removeEventListener("pointercancel", settle);
+      window.removeEventListener("blur", settle);
+    };
+  }, [canThrow, x, y, rotate, scale]);
+
+  return (
+    <span ref={holder} className="foot-rise relative inline-block">
+      {/* grab a letter and throw it: it springs home with a wobble; hover lights it in its line colour */}
+      <motion.span
+        className={`relative inline-block touch-none transition-colors duration-300 [-webkit-user-drag:none] hover:text-[var(--c)] ${canThrow ? "cursor-grab active:cursor-grabbing" : ""}`}
+        style={{ ["--c" as string]: letterColors[i], x, y, rotate, scale }}
+        drag={canThrow}
+        dragSnapToOrigin
+        dragElastic={0.75}
+        dragTransition={{ bounceStiffness: 260, bounceDamping: 11 }}
+        whileHover={canThrow ? { scale: 1.05, rotate: letterTilt[i] } : undefined}
+        whileDrag={{ scale: 1.08, rotate: letterTilt[i] * 3 }}
+        // the thrown letter flies over its neighbours until it is home again
+        onDragStart={() => {
+          dragging.current = true;
+          if (holder.current) holder.current.style.zIndex = "10";
+        }}
+        onDragEnd={() => (dragging.current = false)}
+        onDragTransitionEnd={() => holder.current && (holder.current.style.zIndex = "")}
+        transition={{ type: "spring", stiffness: 380, damping: 14 }}
+      >
+        {ch}
+      </motion.span>
+    </span>
+  );
+}
 
 // footer links each take their own line colour on hover
 const linkColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l6)"];
@@ -118,28 +194,10 @@ export function Footer({ base = "" }: { base?: string } = {}) {
 
       {/* the wordmark: letters lean toward the pointer; the full stop is a station you can switch lines on */}
       <div className="relative mt-16 select-none">
-        <p aria-label="CODA." className="whitespace-nowrap pb-[0.06em] font-display text-[clamp(5.5rem,27vw,27rem)] font-extrabold leading-[0.82] tracking-[-0.04em] [font-stretch:80%]">
+        <p aria-label="CODA." onDragStart={(e) => e.preventDefault()} className="whitespace-nowrap pb-[0.06em] font-display text-[clamp(5.5rem,27vw,27rem)] font-extrabold leading-[0.82] tracking-[-0.04em] [font-stretch:80%]">
           <span className="foot-mark -mb-[0.12em] inline-block pb-[0.12em]" aria-hidden="true">
             {WORD.map((ch, i) => (
-              <span key={ch} className="foot-rise relative inline-block">
-                {/* grab a letter and throw it: it springs home with a wobble; hover lights it in its line colour */}
-                <motion.span
-                  className={`relative inline-block transition-colors duration-300 hover:text-[var(--c)] ${canThrow ? "cursor-grab active:cursor-grabbing" : ""}`}
-                  style={{ ["--c" as string]: letterColors[i] }}
-                  drag={canThrow}
-                  dragSnapToOrigin
-                  dragElastic={0.75}
-                  dragTransition={{ bounceStiffness: 260, bounceDamping: 11 }}
-                  whileHover={canThrow ? { scale: 1.05, rotate: letterTilt[i] } : undefined}
-                  whileDrag={{ scale: 1.08, rotate: letterTilt[i] * 3 }}
-                  // the thrown letter flies over its neighbours until it is home again
-                  onDragStart={(e) => ((e.target as HTMLElement).closest<HTMLElement>(".foot-rise")!.style.zIndex = "10")}
-                  onDragTransitionEnd={() => document.querySelectorAll<HTMLElement>(".foot-rise").forEach((n) => (n.style.zIndex = ""))}
-                  transition={{ type: "spring", stiffness: 380, damping: 14 }}
-                >
-                  {ch}
-                </motion.span>
-              </span>
+              <Letter key={ch} ch={ch} i={i} canThrow={canThrow} />
             ))}
           </span>
           {/* a real full stop: inside the type, on the baseline, clear of the A */}
