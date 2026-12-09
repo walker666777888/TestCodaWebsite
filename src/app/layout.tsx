@@ -1,18 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Noto_Sans } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Noto Sans stands in for Segoe UI on every platform. Static weights mirror
+// Segoe UI's set (no 500/800), so font-weight 800 resolves to Black and 500 to
+// Regular, as it does on Windows. No width axis: font-stretch stays a no-op.
+const noto = Noto_Sans({
+  variable: "--font-noto",
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  display: "swap",
-});
-
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
+  weight: ["300", "400", "600", "700", "900"],
   display: "swap",
 });
 
@@ -88,11 +85,17 @@ const themeScript = `(function(){try{var t=localStorage.getItem('coda-theme');if
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${noto.variable} ${geistMono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* the service photos come from here; a first visit opens the connection while the loader runs */}
+        <link rel="preconnect" href="https://images.unsplash.com" />
       </head>
-      <body className={`${bricolage.variable} ${geist.variable} ${geistMono.variable}`}>
+      <body>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-ground"

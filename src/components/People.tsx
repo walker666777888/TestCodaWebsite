@@ -9,11 +9,19 @@ import { lines, people, type Person } from "@/lib/site";
 function Pass({ person, hover }: { person: Person; hover: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const intent = useRef<number | null>(null);
+  const holo = useRef<HTMLSpanElement>(null);
+  const frame = useRef(0);
   const later = (fn: () => void, ms: number) => {
     if (intent.current) window.clearTimeout(intent.current);
     intent.current = window.setTimeout(fn, ms);
   };
-  useEffect(() => () => { if (intent.current) window.clearTimeout(intent.current); }, []);
+  useEffect(
+    () => () => {
+      if (intent.current) window.clearTimeout(intent.current);
+      cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
   const reduce = useReducedMotion();
   const line = lines.find((l) => l.id === person.line)!;
   const onLine = line.onColor === "light" ? "#ffffff" : "#0c1120";
@@ -27,25 +35,31 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
         onPointerEnter={(e) => hover && e.pointerType === "mouse" && later(() => setFlipped(true), 40)}
         onPointerLeave={(e) => hover && e.pointerType === "mouse" && later(() => setFlipped(false), 30)}
         onPointerMove={(e) => {
-          // the foil follows the pointer
-          const r = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-          e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+          // the foil follows the pointer: once per frame, and only on the foil itself so the rest of the pass
+          // is not restyled on every mouse event
+          if (!hover || flipped) return;
+          const { clientX, clientY, currentTarget } = e;
+          cancelAnimationFrame(frame.current);
+          frame.current = requestAnimationFrame(() => {
+            const r = currentTarget.getBoundingClientRect();
+            holo.current?.style.setProperty("--mx", `${((clientX - r.left) / r.width) * 100}%`);
+            holo.current?.style.setProperty("--my", `${((clientY - r.top) / r.height) * 100}%`);
+          });
         }}
         aria-pressed={flipped}
         aria-label={`${person.name ? `${person.name}, ` : ""}${person.role}. ${flipped ? "Showing details. Press to see the front." : "Press to see more."}`}
-        className="group block w-full text-left [perspective:1200px]"
+        className="group relative block w-full text-left [perspective:1200px]"
       >
         <motion.div
-          className="relative aspect-[5/7] w-full [transform-style:preserve-3d]"
+          // one shadow on the turning card itself (not one per face), so it narrows and turns with the pass
+          className="relative aspect-[5/7] w-full rounded-[1.5rem] shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] [transform-style:preserve-3d]"
           animate={{ rotateY: flipped ? 180 : 0 }}
           // quick but even: eases in, glides, and stops dead on 180 with no overshoot or wobble
           transition={reduce ? { duration: 0 } : { duration: 0.5, ease: [0.45, 0, 0.15, 1] }}
-          style={{ willChange: "transform" }}
         >
           {/* front: the photo fills the pass; a fade of their line colour carries the name */}
           <div
-            className="absolute inset-0 overflow-hidden rounded-[1.5rem] bg-[#0c1120] shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] [backface-visibility:hidden]"
+            className="absolute inset-0 overflow-hidden rounded-[1.5rem] bg-[#0c1120] [backface-visibility:hidden]"
             style={{ color: onLine }}
           >
             {person.photo ? (
@@ -97,12 +111,12 @@ function Pass({ person, hover }: { person: Person; hover: boolean }) {
             </div>
 
             {/* a soft foil that follows the pointer */}
-            <span aria-hidden="true" className={`pass-holo pointer-events-none absolute inset-0 transition-opacity duration-300 ${flipped ? "opacity-0" : "opacity-0 group-hover:opacity-70"}`} />
+            <span ref={holo} aria-hidden="true" className={`pass-holo pointer-events-none absolute inset-0 transition-opacity duration-300 ${flipped ? "opacity-0" : "opacity-0 group-hover:opacity-70"}`} />
           </div>
 
           {/* back: the whole pass in the person's line colour, their topic big, and a frosted footer with who they are */}
           <div
-            className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.5rem] p-6 shadow-[0_28px_60px_-22px_rgb(0_0_0/0.6)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+            className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.5rem] p-6 [backface-visibility:hidden] [transform:rotateY(180deg)]"
             style={{ background: `var(--${line.id})`, color: onLine }}
           >
             {/* light from the top corner */}
@@ -154,37 +168,20 @@ export function People() {
   const title = useRef<HTMLHeadingElement>(null);
   const [hover, setHover] = useState(false);
 
-  // the heading is a crowd: letters arrive from below in random order, each wearing a line colour
-  // before settling, and a stadium wave follows the pointer across them
+  // the heading stands still as it scrolls in; a stadium wave follows the pointer across its letters
   useGSAP(
     () => {
       const el = title.current;
-      if (!el || prefersReducedMotion()) return;
-      const ids = lines.map((l) => l.id);
+      if (!el || prefersReducedMotion() || !window.matchMedia("(pointer: fine)").matches) return;
       const split = SplitText.create(el, {
         type: "lines,words,chars",
         mask: "lines",
         linesClass: "pt-line",
         charsClass: "pt-char",
         autoSplit: true,
-        onSplit: (self) => {
-          const chars = self.chars as HTMLElement[];
-          chars.forEach((c, i) => c.style.setProperty("--cc", `var(--${ids[i % ids.length]})`));
-          return gsap
-            .timeline({ scrollTrigger: { trigger: el, start: "top 82%", once: true } })
-            .from(chars, {
-              yPercent: 130,
-              rotate: () => gsap.utils.random(-28, 28),
-              duration: 0.75,
-              ease: "back.out(2.4)",
-              stagger: { each: 0.025, from: "random" },
-            })
-            .fromTo(chars, { "--k": 0 }, { "--k": 1, duration: 0.6, ease: "power1.inOut", stagger: { each: 0.02, from: "random" } }, 0.55);
-        },
       });
 
       // the wave: letters near the pointer jump and lean towards it
-      if (!window.matchMedia("(pointer: fine)").matches) return () => split.revert();
       let centres: { el: HTMLElement; x: number; y: number; toY: gsap.QuickToFunc; toR: gsap.QuickToFunc }[] = [];
       const measure = () => {
         centres = (split.chars as HTMLElement[]).map((c) => {

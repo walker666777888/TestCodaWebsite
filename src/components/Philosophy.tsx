@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, SplitText, useGSAP, prefersReducedMotion, requestRefresh } from "@/lib/gsap";
 import { principles, route } from "@/lib/site";
 
 const stationColors = ["var(--l1)", "var(--l2)", "var(--l6)", "var(--l4)"];
@@ -55,8 +55,10 @@ export function Philosophy() {
       // autoSplit re-splits (and rebuilds this timeline) when fonts load or the width changes the line breaks.
       const pinEl = q(".m-pin")[0];
       const train = q(".m-train")[0];
+      let splits = 0;
       const split = SplitText.create(q(".manifesto"), {
-        type: "lines,words,chars",
+        // words only: just "compounds" needs letters, split on its own below (whole-paragraph chars meant ~150 extra nodes)
+        type: "lines,words",
         mask: "lines",
         linesClass: "m-line",
         wordsClass: "m-word",
@@ -89,6 +91,7 @@ export function Philosophy() {
               start: "center center",
               end: () => `+=${window.innerHeight * 1.8}`,
               pin: true,
+              refreshPriority: 2,
               scrub: true,
               invalidateOnRefresh: true,
             },
@@ -128,7 +131,8 @@ export function Philosophy() {
             .fromTo(leave, { rotate: 0, opacity: 1 }, { rotate: 6, opacity: 0.85, duration: 0.4, ease: "back.out(2.5)", immediateRender: false }, at(leave) + 0.45)
             .fromTo(pill, { "--p": 0 }, { "--p": 1, duration: 0.3, ease: "back.out(2.2)" }, at(pill) + 0.3);
           // "compounds" climbs a growth curve, each letter catching one of the six line colours
-          const keyChars = (self.chars as HTMLElement[]).filter((c) => key.contains(c));
+          // (the main split's revert restores the paragraph's original markup, which drops this inner split with it)
+          const keyChars = SplitText.create(key, { type: "chars" }).chars as HTMLElement[];
           keyChars.forEach((c, i) => {
             c.classList.add("m-kchar");
             c.style.setProperty("--kc", `var(--${ROUTE_IDS[Math.floor((i * ROUTE_IDS.length) / keyChars.length)]})`);
@@ -141,6 +145,8 @@ export function Philosophy() {
           );
           // a beat with the whole statement settled before the page moves on
           tl.to({}, { duration: 0.4 });
+          // a re-split (late font on a first visit, or a new width) rebuilt this pin: everything below must re-measure
+          if (splits++ > 0) requestRefresh();
           return tl;
         },
       });
@@ -223,7 +229,7 @@ export function Philosophy() {
 
       const deck = gsap.timeline({
         onUpdate: render,
-        scrollTrigger: { trigger: q(".r-pin")[0], start: "center center+=40", end: () => `+=${window.innerHeight * 5}`, pin: true, scrub: true, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: q(".r-pin")[0], start: "center center+=40", end: () => `+=${window.innerHeight * 5}`, pin: true, refreshPriority: 1, scrub: true, invalidateOnRefresh: true },
       });
       stns.forEach((stn, i) => {
         const to = (legStart[i] + legLen[i]) / total;

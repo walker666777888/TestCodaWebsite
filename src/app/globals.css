@@ -81,8 +81,8 @@
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -281,12 +281,9 @@ html.theme-fade * {
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: nav-ring 10s linear infinite;
-}
-@keyframes nav-ring {
-  to {
-    --ring-a: 360deg;
-  }
+  /* held still: a turning conic ring repaints (with its mask) on every frame, over the blurred glass, for as
+     long as the page is open, even while the capsule hides it */
+  --ring-a: 30deg;
 }
 /* the same ring, wider and fainter, so the edge seems to glow softly */
 .nav-ring-glow {
@@ -295,13 +292,8 @@ html.theme-fade * {
 }
 /* the call to action breathes a gentle lime glow */
 .nav-cta-glow {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 38%, transparent), 0 0 20px 0 color-mix(in srgb, var(--signal) 28%, transparent);
-  animation: nav-cta-glow 3.4s ease-in-out infinite;
-}
-@keyframes nav-cta-glow {
-  50% {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 55%, transparent), 0 0 30px 2px color-mix(in srgb, var(--signal) 40%, transparent);
-  }
+  /* a steady glow: animating a blurred box-shadow repaints the button every frame */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 48%, transparent), 0 0 24px 1px color-mix(in srgb, var(--signal) 34%, transparent);
 }
 /* a beacon around the "Start a build" arrow while you're at the end of the line */
 .nav-beacon {
@@ -349,7 +341,6 @@ html.theme-fade * {
 }
 .people-title .pt-char {
   color: color-mix(in oklab, var(--cc, currentColor) calc((1 - var(--k, 1)) * 100%), currentColor);
-  will-change: transform;
 }
 .people-title .text-l2 .pt-char {
   color: var(--l2);

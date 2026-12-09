@@ -38,6 +38,9 @@ export function Cursor() {
 
     // the engine eases to the pointer; each carriage follows the one in front, so the train snakes
     const tick = () => {
+      // once the train has caught up with a still pointer there is nothing to move: skip the frame's style writes
+      const tail = trail[trail.length - 1] ?? pos;
+      if (Math.abs(mouse.x - pos.x) + Math.abs(mouse.y - pos.y) + Math.abs(mouse.x - tail.x) + Math.abs(mouse.y - tail.y) < 0.2) return;
       const dt = gsap.ticker.deltaRatio();
       pos.x += (mouse.x - pos.x) * Math.min(1, 0.35 * dt);
       pos.y += (mouse.y - pos.y) * Math.min(1, 0.35 * dt);

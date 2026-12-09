@@ -61,8 +61,8 @@ export function MapField({ viewBox, className = "" }: Props) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const small = window.matchMedia("(max-width: 767px)").matches;
       // phones have dense screens but a small canvas, so they can afford 2x and stay sharp;
-      // the big desktop canvas stays at 1.5x to keep the frame rate up
-      const dpr = Math.min(window.devicePixelRatio || 1, small ? 2 : 1.25);
+      // the big desktop canvas renders at 1x (antialiased) to keep the frame rate up
+      const dpr = Math.min(window.devicePixelRatio || 1, small ? 2 : 1);
 
       let renderer: import("three").WebGLRenderer;
       try {
@@ -428,10 +428,32 @@ export function MapField({ viewBox, className = "" }: Props) {
       // once only a sliver of the hero is left under the next section, the loop rests so the scroll gets every frame
       const io = new IntersectionObserver(([e]) => {
         inView = e.isIntersecting && e.boundingClientRect.width > 0 && e.intersectionRatio > 0.12;
-        if (inView && !document.hidden && !switching) start();
+        if (inView && !document.hidden && !switching && !rushing) start();
         else stop();
       }, { threshold: [0, 0.06, 0.12, 0.2] });
       const onVis = () => (document.hidden ? stop() : inView && start());
+      // a fast scroll gets every frame: the scene holds its last frame and picks up again once the page settles
+      let lastY = window.scrollY;
+      let lastT = performance.now();
+      let rushing = false;
+      let settle = 0;
+      const onScroll = () => {
+        const now = performance.now();
+        const speed = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT);
+        lastY = window.scrollY;
+        lastT = now;
+        if (speed > 1.5 && running) {
+          rushing = true;
+          stop();
+        }
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => {
+          if (!rushing) return;
+          rushing = false;
+          if (inView && !document.hidden && !switching) start();
+        }, 160);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
       document.addEventListener("visibilitychange", onVis);
       // the theme reveal gets every frame: hold the scene still while it plays
       let switching = false;
@@ -462,6 +484,8 @@ export function MapField({ viewBox, className = "" }: Props) {
         io.disconnect();
         themeObserver.disconnect();
         document.removeEventListener("visibilitychange", onVis);
+        window.removeEventListener("scroll", onScroll);
+        window.clearTimeout(settle);
         window.removeEventListener("coda:theme-switch", onThemeSwitch);
         window.removeEventListener("pointermove", onMove);
         typeLayer.remove();

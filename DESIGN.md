@@ -34,50 +34,47 @@ colors:
   danger-dark: "#ff7a5c"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(4.5rem, 8.4vw, 9.5rem)"
     fontWeight: 800
     lineHeight: 0.92
     letterSpacing: "-0.035em"
-    fontVariation: "'wdth' 85"
   headline:
-    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(3rem, 8vw, 7rem)"
     fontWeight: 800
     lineHeight: 0.9
     letterSpacing: "-0.04em"
-    fontVariation: "'wdth' 85"
   statement:
-    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(2.1rem, 5.6vw, 5.4rem)"
     fontWeight: 700
     lineHeight: 1.02
     letterSpacing: "-0.035em"
-    fontVariation: "'wdth' 90"
   title:
-    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(1.7rem, 3.2vw, 2.6rem)"
     fontWeight: 700
     lineHeight: 1.05
     letterSpacing: "-0.03em"
   title-sm:
-    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.025em"
   body-lead:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
     lineHeight: 1.625
   body:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Noto Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.95rem"
     fontWeight: 600
     lineHeight: 1.2
@@ -183,7 +180,7 @@ components:
 
 CODA is drawn as a transit network for a business. Every service is a coloured line; the lines run on a cool map ground, interchange at one station (CODA.), and carry the visitor from the hero to the terminus at Contact and the departures board in the footer. The system is a wayfinding system first: thick rounded strokes, white-ringed station dots joined dot to dot, pill-shaped line badges, and one reserved signal colour that only ever marks the way forward.
 
-Density is generous at the type level (monumental, condensed display headlines against small, calm body text) and loud at the colour level: the six line colours do not tint things, they own whole panels and bands. Everything that is not a line is ink on paper (or paper on ink in dark mode, and in the inverted People band). Motion is part of the material and is allowed to be playful: lines draw themselves, stations pop with a back-out overshoot, buttons lean on an elastic, trains run, and the scroll lights a route rail. All of it stops for reduced motion.
+Density is generous at the type level (monumental, heavy display headlines against small, calm body text) and loud at the colour level: the six line colours do not tint things, they own whole panels and bands. Everything that is not a line is ink on paper (or paper on ink in dark mode, and in the inverted People band). Motion is part of the material and is allowed to be playful: lines draw themselves, stations pop with a back-out overshoot, buttons lean on an elastic, trains run, and the scroll lights a route rail. All of it stops for reduced motion.
 
 Light and dark are equal citizens. Light is cool paper with navy ink; dark is deep ink-navy with near-white ink. The six line colours hold the same values in both themes.
 
@@ -193,7 +190,7 @@ Light and dark are equal citizens. Light is cool paper with navy ink; dark is de
 - Strokes and connectors routed at 0, 45 and 90 degrees with rounded joins; rails run dot to dot.
 - Station dots: heavy ink ring, station fill, line colour arriving when "lit".
 - Pills everywhere controls live; large soft radii on surfaces.
-- Bricolage Grotesque 800 condensed (width 80 to 85) for display, Geist for reading, Geist Mono for codes.
+- Noto Sans Black (800 resolves to 900) for display, Noto Sans for reading, Geist Mono for codes. Noto Sans stands in for Segoe UI so every platform matches the Windows look.
 - Flat by default; shadows only on things that float or can be picked up.
 
 ## Colors
@@ -231,11 +228,11 @@ Each line declares the text colour that sits on it: white (on-line-light) on cob
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (with ui-sans-serif, system-ui), variable opsz and wdth axes
-**Body Font:** Geist (with ui-sans-serif, system-ui)
+**Display Font:** Noto Sans (with ui-sans-serif, system-ui), static weights 300/400/600/700/900 mirroring Segoe UI; no width axis, so font-stretch has no effect
+**Body Font:** Noto Sans (with ui-sans-serif, system-ui)
 **Label/Mono Font:** Geist Mono (with ui-monospace)
 
-**Character:** A condensed, heavy grotesque with optical sizing does the shouting; Geist reads quietly underneath. The drama comes from the contrast in scale, not from adding weights.
+**Character:** A heavy, rounded humanist sans at Black weight does the shouting; the same family at Regular reads quietly underneath. The drama comes from the contrast in scale, not from adding weights.
 
 ### Hierarchy
 - **Display** (800, clamp(4.5rem, 8.4vw, 9.5rem) at 1024px and up / clamp(3.1rem, 11.5vw, 5.6rem) below, 0.92, width 85%): the hero headline only, max 9.5ch on desktop. Wordmark settings (loader, footer CODA up to 29rem at width 80%, -0.065em) use the same face.
@@ -250,7 +247,7 @@ Each line declares the text colour that sits on it: white (on-line-light) on cob
 ### Named Rules
 **The Codes-Only Mono Rule.** Geist Mono is for codes and measurements: line codes, station codes, departure times, the loader counter. It is not a voice for headings, body or section labels.
 
-**The Condensed Display Rule.** Every display and headline setting uses Bricolage at 700 to 800, width 80 to 90%, negative tracking (-0.025em to -0.065em) and leading under 1.05. Body text never uses Bricolage.
+**The Heavy Display Rule.** Every display and headline setting uses Noto Sans at 700 to 800 (rendering as Bold or Black), negative tracking (-0.025em to -0.065em) and leading under 1.05. The font-stretch values in the markup are inert with this font.
 
 ## Layout
 
@@ -307,7 +304,7 @@ Pills carrying a line code in Geist Mono semibold: line-colour fill with on-colo
 - **Error:** border and message in danger, message below the field with `role="alert"`.
 
 ### Navigation
-CODA. wordmark (Bricolage 800, 1.65rem, width 85%, vermilion full stop) left; Geist 500 links in ink-2 that turn ink on hover while a 6px line-coloured dot grows in beneath the label (ease-out); 44px outline theme toggle and ink "Start a build" right. Mobile: a 44px ink circle opens a full-screen ground sheet that wipes down, listing Bricolage 2.6rem links with line dots, and the signal CTA at the foot.
+CODA. wordmark (Noto Sans 800, 1.65rem, width 85%, vermilion full stop) left; Noto Sans 500 links in ink-2 that turn ink on hover while a 6px line-coloured dot grows in beneath the label (ease-out); 44px outline theme toggle and ink "Start a build" right. Mobile: a 44px ink circle opens a full-screen ground sheet that wipes down, listing Noto Sans 2.6rem links with line dots, and the signal CTA at the foot.
 
 ### Route Rail (signature)
 At 1024px and up, a small floating pill (32px wide, ground fill, rule border, floating-rail shadow) fixed to the left edge holds one 16px station per section on a 4px rule-strong track. Each segment fills in the next section's line colour as you scroll, the current station scales to 1.25, and an ink pill tooltip names it. It doubles as section navigation.
@@ -316,7 +313,7 @@ At 1024px and up, a small floating pill (32px wide, ground fill, rule border, fl
 The hero map: thick line strokes that draw in on load (power3.inOut), ink-ringed stations and the CODA. interchange pill that pop in on back.out, and capsule trains (station fill, ink outline) running the lines until the hero leaves the screen. The Contact terminus repeats the six lines arriving at an ink buffer bar that springs up on back.out.
 
 ### Marquee
-Two full-bleed bands, violet tilted -3 degrees and amber tilted +2 degrees, crossing each other. Each carries a row of Bricolage 700 words separated by hollow ring stations; speed follows scroll velocity and direction follows scroll direction.
+Two full-bleed bands, violet tilted -3 degrees and amber tilted +2 degrees, crossing each other. Each carries a row of Noto Sans 700 words separated by hollow ring stations; speed follows scroll velocity and direction follows scroll direction.
 
 ### Departures Board (signature)
 In the footer, a dark board (ink ground, near-white text, 28px radius, 10% white ring) lists the next three "departures": time, line badge, split-flap destination (3px tiles that riffle and land on back.out), and status ("Boarding" in jade). It flips over every 4.2s while in view and holds still for reduced motion. Its CTA is a full-width 12px-radius signal row. Below the board, the CODA wordmark's letters stretch toward the pointer and settle on an elastic, and the full stop is a station you can click to switch line colour.
@@ -328,7 +325,7 @@ In the footer, a dark board (ink ground, near-white text, 28px radius, 10% white
 - **Do** reserve chartreuse (signal) for the single primary action on screen.
 - **Do** route new connectors at 0, 45 and 90 degrees with round caps and joins, run rails dot to dot, and mark stations with a heavy ink ring around station fill.
 - **Do** use pills for every pressable control and line code; use 16 to 36px radii for surfaces.
-- **Do** set headlines in Bricolage 800 at width 85% with tight negative tracking and leading under 1.
+- **Do** set headlines in Noto Sans 800 with tight negative tracking and leading under 1.
 - **Do** define both themes for any new colour, and verify each line-colour and on-colour pair passes WCAG AA at the size used.
 - **Do** keep touch targets at 44px or more and ship a reduced-motion path for every animation.
 

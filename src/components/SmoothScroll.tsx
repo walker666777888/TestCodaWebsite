@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion, watchLayout } from "@/lib/gsap";
 
 declare global {
   interface Window {
@@ -15,22 +15,43 @@ const FOOTER_CLEAR = 120;
 
 /** Lenis drives the scroll on desktop; touch devices keep native scrolling (fastest there). */
 export function SmoothScroll() {
+  // every pinned section measures itself again whenever fonts, photos or re-split text change the page's height
+  useEffect(() => watchLayout(), []);
+
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
+    // Touchpads on Linux Chrome send large pixel deltas, so a two-finger swipe (native or smoothed) travels much
+    // further than the same gesture elsewhere. A gesture that looks like a touchpad (fine or fractional pixel deltas,
+    // sideways movement, or a dense stream of events) has its distance scaled down; the classification is held for
+    // the whole swipe so it never changes speed mid-gesture. A mouse wheel's notches keep their full distance.
+    const PAD_SPEED = 0.5;
+    let padUntil = 0;
+    let lastWheel = 0;
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: 0.12,
       wheelMultiplier: 1,
       syncTouch: false,
+      virtualScroll: (data) => {
+        const e = data.event;
+        if (!(e instanceof WheelEvent)) return true;
+        const now = performance.now();
+        const gap = now - lastWheel;
+        lastWheel = now;
+        const pad =
+          e.deltaMode === 0 && (Math.abs(e.deltaY) < 50 || !Number.isInteger(e.deltaY) || e.deltaX !== 0 || gap < 20);
+        if (pad || now < padUntil) {
+          padUntil = now + 200;
+          data.deltaX *= PAD_SPEED;
+          data.deltaY *= PAD_SPEED;
+        }
+        return true;
+      },
     });
     window.__lenis = lenis;
     if (document.documentElement.dataset.ready !== "true") lenis.stop();
 
     lenis.on("scroll", ScrollTrigger.update);
-    // every pinned section measures itself again once images and fonts have settled, so none shifts mid-scroll
-    const settle = () => window.setTimeout(() => ScrollTrigger.refresh(), 200);
-    if (document.readyState === "complete") settle();
-    else window.addEventListener("load", settle, { once: true });
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -52,7 +73,6 @@ export function SmoothScroll() {
 
     return () => {
       document.removeEventListener("click", onClick);
-      window.removeEventListener("load", settle);
       gsap.ticker.remove(tick);
       lenis.destroy();
       delete window.__lenis;

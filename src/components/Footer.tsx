@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
-import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { lines, nav, site } from "@/lib/site";
 import { SocialLinks } from "./SocialLinks";
 import { FooterBackdrop } from "./FooterBackdrop";
@@ -30,23 +30,6 @@ export function Footer({ base = "" }: { base?: string } = {}) {
     mq.addEventListener("change", set);
     return () => mq.removeEventListener("change", set);
   }, []);
-
-  useGSAP(
-    () => {
-      const mark = root.current!.querySelector<HTMLElement>(".foot-mark")!;
-      // once the letters have risen, nothing clips them, so they can be thrown anywhere
-      const unclip = () => (mark.style.clipPath = "none");
-      if (prefersReducedMotion()) return unclip();
-      gsap.from(root.current!.querySelectorAll(".foot-rise"), {
-        yPercent: 125,
-        stagger: 0.07,
-        duration: 1.3,
-        onComplete: unclip,
-        scrollTrigger: { trigger: mark, start: "top 90%" },
-      });
-    },
-    { scope: root },
-  );
 
   const changeLine = (e: React.MouseEvent<HTMLButtonElement>) => {
     setDot((d) => (d + 1) % dotColors.length);
@@ -136,7 +119,7 @@ export function Footer({ base = "" }: { base?: string } = {}) {
       {/* the wordmark: letters lean toward the pointer; the full stop is a station you can switch lines on */}
       <div className="relative mt-16 select-none">
         <p aria-label="CODA." className="whitespace-nowrap pb-[0.06em] font-display text-[clamp(5.5rem,27vw,27rem)] font-extrabold leading-[0.82] tracking-[-0.04em] [font-stretch:80%]">
-          <span className="foot-mark -mb-[0.12em] inline-block pb-[0.12em] [clip-path:inset(-60%_-10%_0_-10%)]" aria-hidden="true">
+          <span className="foot-mark -mb-[0.12em] inline-block pb-[0.12em]" aria-hidden="true">
             {WORD.map((ch, i) => (
               <span key={ch} className="foot-rise relative inline-block">
                 {/* grab a letter and throw it: it springs home with a wobble; hover lights it in its line colour */}

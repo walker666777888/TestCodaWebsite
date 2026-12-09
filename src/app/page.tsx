@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
-import { Faq } from "@/components/Faq";
-import { faqJsonLd, homeFaqs, organizationJsonLd } from "@/lib/seo";
+import { organizationJsonLd } from "@/lib/seo";
 import { Loader } from "@/components/Loader";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Nav } from "@/components/Nav";
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <JsonLd data={[...organizationJsonLd(), faqJsonLd(homeFaqs)]} />
+      <JsonLd data={organizationJsonLd()} />
       <SmoothScroll />
       <Loader />
       <Nav />
@@ -37,7 +36,6 @@ export default function Home() {
         <Philosophy />
         <People />
         <Clients />
-        <Faq faqs={homeFaqs} />
         <Contact />
       </main>
       <Footer />
