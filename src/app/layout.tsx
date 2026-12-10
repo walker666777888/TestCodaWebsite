@@ -1,22 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Noto_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Noto Sans stands in for Segoe UI on every platform. Static weights mirror
-// Segoe UI's set (no 500/800), so font-weight 800 resolves to Black and 500 to
-// Regular, as it does on Windows. No width axis: font-stretch stays a no-op.
-const noto = Noto_Sans({
+// Fonts are self-hosted from src/app/fonts (subset to Latin plus the symbols the site uses, e.g. ₹ · — →), so builds never
+// depend on reaching Google Fonts (a Vercel build failed when Google answered with an unexpected file URL).
+// Noto Sans stands in for Segoe UI on every platform. Static weights mirror Segoe UI's set (no 500/800), so font-weight
+// 800 resolves to Black and 500 to Regular, as it does on Windows. No width axis: font-stretch stays a no-op.
+const noto = localFont({
   variable: "--font-noto",
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700", "900"],
   display: "swap",
+  src: [
+    { path: "./fonts/noto-300.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/noto-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/noto-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/noto-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/noto-900.woff2", weight: "900", style: "normal" },
+  ],
 });
 
-const geistMono = Geist_Mono({
+// Geist Mono, variable weight 100–900, Latin
+const geistMono = localFont({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
   display: "swap",
+  src: [{ path: "./fonts/geist-mono.woff2", weight: "100 900", style: "normal" }],
 });
 
 export const metadata: Metadata = {
