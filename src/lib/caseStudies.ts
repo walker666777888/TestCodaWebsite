@@ -16,7 +16,7 @@ const shot = (name: string, alt: string, w: number, h: number, caption?: string)
 export const tari = {
   slug: "tari-ethics",
   number: "01",
-  name: "TARI Ethics",
+  name: "TA-Ethics",
   tagline: "Every concern heard. Every case on the record.",
   summary:
     "A secure whistleblower hotline, complaint intake and case management platform. It helps organisations take every ethics concern from first contact to closure, confidentially and on the record.",
@@ -29,7 +29,7 @@ export const tari = {
   ],
 
   overview:
-    "TARI runs whistleblower hotlines and ethics case management for client organisations. CODA designed and built TARI Ethics, a single platform that brings the whole journey of a concern into one place.",
+    "TARI runs whistleblower hotlines and ethics case management for client organisations. CODA designed and built TA-Ethics, a single platform that brings the whole journey of a concern into one place.",
   pillars: [
     { title: "Complaint intake", body: "A phone hotline and a secure web link, branded for each client organisation." },
     { title: "Confidential conversation", body: "Two-way communication with complainants, who can stay anonymous." },
@@ -156,7 +156,7 @@ export const tari = {
   ],
 
   shots: {
-    dashboard: shot("dashboard", "TARI Ethics dashboard with case totals, recent cases and status distribution", 1920, 972),
+    dashboard: shot("dashboard", "TA-Ethics dashboard with case totals, recent cases and status distribution", 1920, 972),
     portal: shot("complainant-portal", "Complainant page with two choices: file a complaint or track one with a Tracking Code and PIN", 1127, 890),
     intake: shot("intake-queue", "Intake queue listing new complaints awaiting triage, with filters", 1920, 972),
     allCases: shot("all-cases", "All cases, grouped into one case file per client organisation", 1920, 972),

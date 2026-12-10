@@ -141,7 +141,7 @@ export function CaseStudy() {
 
           <div className="cs-hero-shot relative mx-auto mt-[clamp(2rem,4vw,3.5rem)] max-w-[80rem] [perspective:1600px]">
             <div className="cs-hero-tilt origin-bottom">
-              <Frame priority shot={s.dashboard} onOpen={setOpen} label="tari ethics · dashboard" />
+              <Frame priority shot={s.dashboard} onOpen={setOpen} label="ta-ethics · dashboard" />
             </div>
           </div>
         </section>
@@ -229,7 +229,7 @@ export function CaseStudy() {
                 ))}
               </ol>
               <div className="lg:sticky lg:top-28">
-                <Frame shot={s.portal} onOpen={setOpen} label="tari ethics · complainant portal" className="cs-reveal" />
+                <Frame shot={s.portal} onOpen={setOpen} label="ta-ethics · complainant portal" className="cs-reveal" />
                 <p className="cs-reveal mt-4 rounded-2xl border border-rule bg-card p-5 text-[0.95rem] leading-relaxed text-ink-2">
                   The Tracking Code and PIN are the complainant&apos;s only key. They come back with them to read replies and add evidence, without ever giving a name or creating a login.
                 </p>
@@ -272,8 +272,8 @@ export function CaseStudy() {
             </div>
 
             <div className="mt-16 grid gap-6 lg:grid-cols-2">
-              <Frame shot={s.intake} onOpen={setOpen} label="tari ethics · intake queue" className="cs-reveal" />
-              <Frame shot={s.allCases} onOpen={setOpen} label="tari ethics · all cases" className="cs-reveal" />
+              <Frame shot={s.intake} onOpen={setOpen} label="ta-ethics · intake queue" className="cs-reveal" />
+              <Frame shot={s.allCases} onOpen={setOpen} label="ta-ethics · all cases" className="cs-reveal" />
             </div>
             <ul className="mt-12 grid gap-x-10 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
               {tari.caseTools.map((t) => (
@@ -356,7 +356,7 @@ export function CaseStudy() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <Frame shot={s.investigators} onOpen={setOpen} label="tari ethics · investigators" className="cs-reveal mt-10" />
+            <Frame shot={s.investigators} onOpen={setOpen} label="ta-ethics · investigators" className="cs-reveal mt-10" />
           </section>
 
           {/* 4.4 analytics + 4.5 live */}
@@ -375,10 +375,10 @@ export function CaseStudy() {
                 ))}
               </ul>
             </div>
-            <Frame shot={s.analytics} onOpen={setOpen} label="tari ethics · analytics" className="cs-reveal mt-12" />
+            <Frame shot={s.analytics} onOpen={setOpen} label="ta-ethics · analytics" className="cs-reveal mt-12" />
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               {s.gallery.map((g) => (
-                <Frame key={g.src} shot={g} onOpen={setOpen} label="tari ethics · analytics" className="cs-reveal" />
+                <Frame key={g.src} shot={g} onOpen={setOpen} label="ta-ethics · analytics" className="cs-reveal" />
               ))}
             </div>
             <div className="cs-reveal mt-12 flex flex-col gap-4 rounded-[1.6rem] border border-rule bg-card p-6 sm:flex-row sm:items-center sm:p-8">

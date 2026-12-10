@@ -17,7 +17,7 @@ Start a project: use the "Start a project" button on any page of the site.
 
 ## Case studies
 
-- [TARI Ethics](https://www.citizenofdigitalage.com/work/tari-ethics): a secure whistleblower hotline and case management platform.
+- [TA-Ethics](https://www.citizenofdigitalage.com/work/tari-ethics): a secure whistleblower hotline and case management platform.
 - [TARI Compliance](https://www.citizenofdigitalage.com/work/tari-compliance): a multi-tenant platform to test, certify and track employee policy compliance.
 - [Dr. Nikhil Agarwal](https://www.citizenofdigitalage.com/work/dr-nikhil-agarwal): a personal brand website for a senior academic and board member, with a built-in content studio.
 - [Folio OS](https://www.citizenofdigitalage.com/work/folio-os): an operating system for an incubator's whole startup portfolio.
