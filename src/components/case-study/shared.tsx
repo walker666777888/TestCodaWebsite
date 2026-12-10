@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- links home are full page loads on purpose: the home page runs its own loader and scroll setup */
 
+import { NavMark } from "../NavMark";
 import { useEffect, useLayoutEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ChevronDown, Expand, X } from "lucide-react";
@@ -293,9 +294,8 @@ export function CaseBar({
         aria-label="Case study"
         className="relative mx-auto flex h-16 max-w-[68rem] items-center justify-between gap-4 overflow-hidden rounded-full border border-rule bg-ground/80 pl-5 pr-2 shadow-[0_18px_50px_-24px_rgb(0_0_0/0.45)] nav-glass backdrop-blur-xl backdrop-saturate-150"
       >
-        <a href="/" className="group flex items-baseline font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:85%]" aria-label="CODA home">
-          CODA
-          <span className="ml-[0.04em] inline-block size-[0.24em] rounded-full bg-l2 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-[0.35em]" aria-hidden="true" />
+        <a href="/" className="flex items-center" aria-label="CODA home">
+          <NavMark className="h-10" />
         </a>
         {/* where you are in the story */}
         <p className="hidden min-w-0 items-center gap-3 font-mono text-[0.72rem] tracking-[0.14em] text-ink md:flex" aria-live="polite">

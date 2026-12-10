@@ -25,7 +25,7 @@ export type Social = { id: "x" | "instagram" | "linkedin"; label: string; href: 
 export const socials: Social[] = [
   { id: "x", label: "X (Twitter)", href: "#", line: "l1" },
   { id: "instagram", label: "Instagram", href: "#", line: "l4" },
-  { id: "linkedin", label: "LinkedIn", href: "#", line: "l3" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/citizen-of-digital-age/", line: "l3" },
 ];
 
 export type LineId = "l1" | "l2" | "l3" | "l4" | "l5" | "l6";

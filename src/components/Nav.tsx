@@ -5,6 +5,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { lines, nav, site } from "@/lib/site";
 import { ThemeToggle } from "./ThemeToggle";
+import { NavMark } from "./NavMark";
 // each section owns a line colour (the same mapping the route rail uses)
 const navColors = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--l6)"];
 const PROGRESS = `linear-gradient(90deg, ${lines.map((l, i) => `var(--${l.id}) ${(i / lines.length) * 100}% ${((i + 1) / lines.length) * 100}%`).join(", ")})`;
@@ -22,7 +23,6 @@ export function Nav({ base = "" }: { base?: string } = {}) {
   const [active, setActive] = useState<number | null>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const navEl = useRef<HTMLElement>(null);
-  const dot = useRef<HTMLSpanElement>(null);
 
   // scroll state + progress, once per frame at most
   useEffect(() => {
@@ -95,10 +95,9 @@ export function Nav({ base = "" }: { base?: string } = {}) {
               : "max-w-[100rem] border-transparent bg-transparent px-[clamp(0.25rem,2.5vw,2.5rem)]"
           }`}
         >
-          {/* logo: the full stop hops on hover */}
-          <a href={`${base}#top`} className="group flex items-baseline font-display text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:85%]" aria-label={`${site.name}, back to top`}>
-            CODA
-            <span ref={dot} className="ml-[0.04em] inline-block size-[0.24em] rounded-full bg-l2 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:-translate-y-[0.35em]" aria-hidden="true" />
+          {/* logo: the animated CODA mark, drawn in on reveal and again on hover */}
+          <a href={`${base}#top`} className="flex items-center" aria-label={`${site.name}, back to top`}>
+            <NavMark className="h-10" />
           </a>
 
           {/* links with a gliding, colour-coded highlight */}

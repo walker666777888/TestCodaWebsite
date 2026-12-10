@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { lines, nav, site } from "@/lib/site";
 import { SocialLinks } from "./SocialLinks";
@@ -117,11 +117,6 @@ export function Footer({ base = "" }: { base?: string } = {}) {
     gsap.fromTo(ring, { scale: 1, opacity: 0.9 }, { scale: 2.6, opacity: 0, duration: 0.7, ease: "expo.out" });
   };
 
-  const toTop = () => {
-    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.6 });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
     <footer ref={root} id="footer" className="gutter relative isolate mt-[clamp(6rem,12vw,10rem)] overflow-hidden pb-8">
       <FooterBackdrop />
@@ -188,13 +183,17 @@ export function Footer({ base = "" }: { base?: string } = {}) {
               Start a project
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </button>
+            {/* on phones the profiles live here, with the other ways to reach us, so the wordmark below can take the full width */}
+            <nav aria-label="Social" className="mt-6 sm:hidden">
+              <SocialLinks />
+            </nav>
           </div>
         </div>
       </div>
 
       {/* the wordmark: letters lean toward the pointer; the full stop is a station you can switch lines on */}
       <div className="relative mt-16 select-none">
-        <p aria-label="CODA." onDragStart={(e) => e.preventDefault()} className="whitespace-nowrap pb-[0.06em] font-display text-[clamp(5.5rem,27vw,27rem)] font-extrabold leading-[0.82] tracking-[-0.04em] [font-stretch:80%]">
+        <p aria-label="CODA." onDragStart={(e) => e.preventDefault()} className="whitespace-nowrap pb-[0.06em] font-display text-[length:var(--fw)] [--fw:30.5vw] sm:[--fw:clamp(5.5rem,27vw,27rem)] font-extrabold leading-[0.82] tracking-[-0.04em] [font-stretch:80%]">
           <span className="foot-mark -mb-[0.12em] inline-block pb-[0.12em]" aria-hidden="true">
             {WORD.map((ch, i) => (
               <Letter key={ch} ch={ch} i={i} canThrow={canThrow} />
@@ -212,8 +211,8 @@ export function Footer({ base = "" }: { base?: string } = {}) {
             <span className="absolute inset-0 rounded-full transition-colors duration-300" style={{ background: dotColors[dot] }} />
           </button>
         </p>
-        {/* the open space beside the wordmark: the profiles, stacked like stations on a vertical line */}
-        <nav aria-label="Social" className="absolute inset-y-0 right-0 flex items-center pr-1 sm:pr-4 lg:pr-10">
+        {/* the open space beside the wordmark (tablet and up): the profiles, stacked like stations on a vertical line */}
+        <nav aria-label="Social" className="absolute inset-y-0 right-0 hidden items-center sm:flex sm:pr-4 lg:pr-10">
           <SocialLinks vertical />
         </nav>
         {canThrow && (
@@ -231,22 +230,9 @@ export function Footer({ base = "" }: { base?: string } = {}) {
         </p>
       </div>
 
-      <div className="mt-8 flex flex-col-reverse gap-4 text-sm text-ink-2 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {new Date().getFullYear()} CODA - {site.long}.
-        </p>
-        <button
-          type="button"
-          onClick={toTop}
-          aria-label="Back to top"
-          title="Back to top"
-          className="group inline-flex size-11 items-center justify-center self-start text-ink sm:self-auto"
-        >
-          <span className="inline-flex size-10 items-center justify-center rounded-full border border-rule-strong transition-[transform,background-color,color,border-color] duration-300 group-hover:-translate-y-1 group-hover:border-ink group-hover:bg-ink group-hover:text-ground">
-            <ArrowUp className="size-4" />
-          </span>
-        </button>
-      </div>
+      <p className="mt-8 text-sm text-ink-2">
+        © {new Date().getFullYear()} CODA - {site.long}.
+      </p>
     </footer>
   );
 }

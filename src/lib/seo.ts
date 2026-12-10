@@ -1,4 +1,4 @@
-import { lines, projects, site, type LineId } from "./site";
+import { lines, projects, site, socials, type LineId } from "./site";
 
 /** An address on the live site. */
 export const abs = (path = "/") => new URL(path, site.url).toString();
@@ -229,6 +229,8 @@ export function organizationJsonLd(): Json[] {
       "Technical SEO",
     ],
     contactPoint: { "@type": "ContactPoint", contactType: "sales", email: site.email },
+    // the real profiles (placeholders "#" are left out), so search engines tie the site to them
+    sameAs: socials.map((x) => x.href).filter((h) => h.startsWith("http")),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "CODA services",
