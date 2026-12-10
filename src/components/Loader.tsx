@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { lines } from "@/lib/site";
+import { CodaMark } from "./CodaMark";
 
 function markReady() {
   if (document.documentElement.dataset.ready === "true") return;
@@ -10,14 +11,14 @@ function markReady() {
   window.dispatchEvent(new Event("coda:ready"));
 }
 
-const WORD = ["C", "O", "D", "A"];
 // six hard colour stops for the progress bar: one segment per line
 const BAR = `linear-gradient(90deg, ${lines.map((l, i) => `var(--${l.id}) ${(i / lines.length) * 100}% ${((i + 1) / lines.length) * 100}%`).join(", ")})`;
 
 /**
- * Loader: the name assembles itself. C-O-D-A rise into place, the full stop drops in and bounces,
- * a wave of line colours runs through the letters while the count fills; then the full stop opens
+ * Loader: the animated CODA mark. The six lines coil into the C (innermost first) while the count fills,
+ * the full stop pops in with a ripple, the rings sway once as the count lands; then the full stop opens
  * into a circle that floods the screen, and the whole curtain lifts to reveal the site.
+ * Only stroke-dashoffset on six short arcs plus transform and opacity: cheap even without a GPU.
  */
 export function Loader() {
   const root = useRef<HTMLDivElement>(null);
@@ -63,13 +64,15 @@ export function Loader() {
         seen = sessionStorage.getItem("coda-booted") === "1";
       } catch {}
 
-      const letters = q(".ld-letter");
-      const dot = q(".ld-dot")[0] as HTMLElement;
+      const arcs = el.querySelectorAll<SVGPathElement>(".cm-arc");
+      const dot = el.querySelector<SVGCircleElement>(".cm-dot")!;
+      const ripple = el.querySelector<SVGCircleElement>(".cm-ripple")!;
       const iris = q(".ld-iris")[0] as HTMLElement;
       const count = q(".ld-count")[0] as HTMLElement;
 
-      gsap.set(letters, { yPercent: 115 });
-      gsap.set(dot, { yPercent: -900, opacity: 0 });
+      // arcs start undrawn (pathLength is 1), the dot unseen
+      gsap.set(arcs, { strokeDasharray: "1 2", strokeDashoffset: 1, opacity: 0, svgOrigin: "526 512" });
+      gsap.set([dot, ripple], { transformOrigin: "50% 50%", scale: 0 });
       gsap.set(q(".ld-bar"), { scaleX: 0 });
       gsap.set(q(".ld-meta"), { opacity: 0, y: 12 });
 
@@ -84,35 +87,26 @@ export function Loader() {
 
       const tl = gsap.timeline({ paused: true });
       const LOAD = 2.2;
+      // the DOM lists the arcs outermost first; the logo draws the innermost first
+      const inner = [...arcs].reverse();
 
       // the stage appears only now, after fonts (and a 3D hero) are ready: no swaps, no stalls on screen
       tl.to(q(".ld-stage"), { opacity: 1, duration: 0.3, ease: "power2.out" }, 0)
-        // letters rise into their masks
-        .to(letters, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.1)
-        // the full stop drops in from above and bounces into place
-        .to(dot, { opacity: 1, duration: 0.01 }, 0.55)
-        .to(dot, { yPercent: 0, duration: 1, ease: "bounce.out" }, 0.55)
+        // the six lines coil into the C, innermost first (the logo's own timing)
+        .to(inner, { opacity: 1, duration: 0.01, stagger: 0.09 }, 0.1)
+        .to(inner, { strokeDashoffset: 0, duration: 1, ease: "power3.out", stagger: 0.09 }, 0.1)
+        // the full stop pops in, with one ripple
+        .to(dot, { scale: 1, duration: 0.55, ease: "back.out(2.2)" }, 1.35)
+        .fromTo(ripple, { scale: 1, opacity: 0.55 }, { scale: 3.7, opacity: 0, duration: 0.8, ease: "power3.out", immediateRender: false }, 1.4)
         .to(q(".ld-meta"), { opacity: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.06 }, 0.35)
         // the count and the six-line bar fill together
         .to(progress, { v: 100, duration: LOAD, ease: "power1.inOut", onUpdate: setCount }, 0.35)
         .to(q(".ld-bar"), { scaleX: 1, duration: LOAD, ease: "power1.inOut" }, 0.35);
 
-      // a wave of line colours runs through the letters
-      // (resolved to real colours: tweening between CSS variables would snap instead of blend)
-      const cs = getComputedStyle(document.documentElement);
-      letters.forEach((letter, i) => {
-        const c = cs.getPropertyValue(`--${lines[(i + 1) % lines.length].id}`).trim() || "#ffffff";
-        tl.to(letter, { color: c, duration: 0.35, ease: "power2.out" }, 1.15 + i * 0.12).to(
-          letter,
-          { color: "#eef1f7", duration: 0.5, ease: "power2.inOut", clearProps: "color" },
-          1.55 + i * 0.12,
-        );
-      });
-
-      // arrival: the letters hop once, in a ripple
+      // arrival: the rings sway once, in a ripple, and settle
       const arrive = 0.35 + LOAD;
-      tl.to(letters, { yPercent: -14, duration: 0.22, ease: "power2.out", stagger: 0.05 }, arrive)
-        .to(letters, { yPercent: 0, duration: 0.5, ease: "bounce.out", stagger: 0.05 }, arrive + 0.22)
+      tl.to(inner, { rotation: 11, duration: 0.4, ease: "sine.inOut", stagger: 0.07 }, arrive - 0.35)
+        .to(inner, { rotation: 0, duration: 0.45, ease: "sine.inOut", stagger: 0.07 }, arrive + 0.05)
         .to(q(".ld-meta"), { opacity: 0, duration: 0.3 }, arrive + 0.3);
 
       // the full stop opens into a circle that floods the screen...
@@ -181,17 +175,9 @@ export function Loader() {
   return (
     <div ref={root} role="status" aria-label="Loading CODA" className="fixed inset-0 z-[100] bg-[#090c17] text-[#eef1f7] will-change-transform">
       <div className="ld-stage flex h-full flex-col opacity-[0.001] will-change-[opacity]" aria-hidden="true">
-        {/* the name */}
+        {/* the mark */}
         <div className="flex flex-1 items-center justify-center">
-          <p className="flex items-end font-display text-[clamp(5.5rem,24vw,19rem)] font-extrabold leading-[0.8] tracking-[-0.05em] [font-stretch:85%]">
-            {WORD.map((ch) => (
-              // the mask only clips the bottom edge (where the letter rises from), never its sides
-              <span key={ch} className="inline-block pb-[0.04em] pt-[0.2em] [clip-path:inset(-50%_-50%_0_-50%)]">
-                <span className="ld-letter inline-block">{ch}</span>
-              </span>
-            ))}
-            <span className="ld-dot mb-[0.035em] ml-[0.05em] inline-block size-[0.17em] rounded-full bg-l2" />
-          </p>
+          <CodaMark className="h-[clamp(10rem,40vw,23rem)] w-auto translate-x-[4%]" />
         </div>
 
         {/* footer: who, and how far */}

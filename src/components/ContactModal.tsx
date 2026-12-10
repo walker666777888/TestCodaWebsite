@@ -12,6 +12,19 @@ type Data = { name: string; email: string; phone: string };
 
 const MAX_MESSAGE = 600;
 
+/** what was sent, kept to print the ticket */
+type Ticket = { no: string; name: string; email: string; lines: string[] };
+
+/** each project type rides one of the six lines; "Other" has no colour of its own */
+const typeLine: Record<string, string> = {
+  "Web Platform": "l1",
+  "AI Integration": "l2",
+  "Full System": "l6",
+  "Design System": "l3",
+  "Performance Marketing": "l4",
+  Ecommerce: "l5",
+};
+
 function validate(data: Data, country: Country): Errors {
   const e: Errors = {};
   if (!data.name.trim()) e.name = "Add your name so we know who to reply to.";
@@ -38,12 +51,25 @@ export function ContactModal() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
   const [wide, setWide] = useState(true);
   const reduce = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
 
   const close = useCallback(() => setOpen(false), []);
+  // a sent message is final: opening the form again starts a fresh, empty one
+  const sentRef = useRef(false);
+  sentRef.current = sent;
+  const openForm = useCallback(() => {
+    if (sentRef.current) {
+      setSent(false);
+      setPhone("");
+      setMessage("");
+      setErrors({});
+    }
+    setOpen(true);
+  }, []);
 
   // open from any [data-open-contact] element or the coda:contact event
   useEffect(() => {
@@ -52,11 +78,11 @@ export function ContactModal() {
       if (!trigger) return;
       e.preventDefault();
       returnFocus.current = trigger;
-      setOpen(true);
+      openForm();
     };
     const onEvent = () => {
       returnFocus.current = document.activeElement as HTMLElement;
-      setOpen(true);
+      openForm();
     };
     document.addEventListener("click", onClick);
     window.addEventListener("coda:contact", onEvent);
@@ -69,7 +95,7 @@ export function ContactModal() {
       window.removeEventListener("coda:contact", onEvent);
       mq.removeEventListener("change", setW);
     };
-  }, []);
+  }, [openForm]);
 
   // lock the page while open; Escape closes; focus moves in and back out
   useEffect(() => {
@@ -127,7 +153,9 @@ export function ContactModal() {
     ]
       .filter((l) => l !== null)
       .join("\n");
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(`New build — ${data.name}`)}&body=${encodeURIComponent(body)}`;
+    const no = `CODA-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(`New build — ${data.name} (${no})`)}&body=${encodeURIComponent(body)}`;
+    setTicket({ no, name: data.name.trim(), email: data.email.trim(), lines: picked });
     setSent(true);
   };
 
@@ -177,7 +205,7 @@ export function ContactModal() {
                 <h2 id="contact-sheet-title" className="font-display text-[clamp(2.2rem,5vw,3.2rem)] font-extrabold leading-[0.95] tracking-[-0.025em] [font-stretch:85%]">
                   Start a build.
                 </h2>
-                <p className="mt-3 max-w-[38ch] text-ink-2">Tell us where you want to go. We&apos;ll map the route and the lines you need.</p>
+                {!sent && <p className="mt-3 max-w-[38ch] text-ink-2">Tell us where you want to go. We&apos;ll map the route and the lines you need.</p>}
               </div>
               <button
                 type="button"
@@ -191,22 +219,7 @@ export function ContactModal() {
 
             <div className="px-5 pb-8 pt-5 sm:px-9 sm:pb-10">
               {sent ? (
-                <div className="flex min-h-[22rem] flex-col items-start justify-center" role="status">
-                  <span className="inline-flex size-14 items-center justify-center rounded-full bg-l6 text-[#0c1120]">
-                    <Check className="size-7" strokeWidth={2.6} />
-                  </span>
-                  <p className="mt-6 font-display text-3xl font-bold tracking-[-0.02em]">Your ticket is ready.</p>
-                  <p className="mt-3 max-w-[36ch] text-ink-2">
-                    Your mail app should have opened with everything filled in. If it didn&apos;t, write to{" "}
-                    <a className="text-ink underline" href={`mailto:${site.email}`}>
-                      {site.email}
-                    </a>
-                    .
-                  </p>
-                  <button type="button" onClick={() => setSent(false)} className="mt-6 min-h-11 text-sm font-medium text-ink underline underline-offset-4">
-                    Edit the message
-                  </button>
-                </div>
+                <TicketIssued ticket={ticket} reduce={!!reduce} onDone={close} />
               ) : (
                 <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
                   <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
@@ -277,5 +290,134 @@ export function ContactModal() {
         </div>
       )}
     </AnimatePresence>
+  );
+}
+
+/**
+ * The sent state, as the ticket the form promised: a pass from the visitor to CODA along the lines they picked,
+ * with its number (also in the email's subject) and a tear-off stub. One authored moment: the pass rises, then its
+ * route draws from the visitor to CODA. Transform and opacity only, played once.
+ */
+function TicketIssued({ ticket, reduce, onDone }: { ticket: Ticket | null; reduce: boolean; onDone: () => void }) {
+  const ease = [0.16, 1, 0.3, 1] as const;
+  const first = ticket?.name.split(/\s+/)[0] || "You";
+  const route = (ticket?.lines ?? []).map((t) => typeLine[t]).filter(Boolean);
+  const colors = (route.length ? route : lines.map((l) => l.id)).map((id) => `var(--${id})`);
+  const t = (delay: number) => (reduce ? { duration: 0 } : { duration: 0.7, ease, delay });
+
+  return (
+    <div role="status" className="pt-2">
+      <p className="font-display text-[clamp(1.9rem,4.4vw,2.5rem)] font-extrabold leading-[1] tracking-[-0.025em] [font-stretch:88%] [text-wrap:balance]">
+        Your ticket is ready.
+      </p>
+      <p className="mt-3 max-w-[44ch] leading-relaxed text-ink-2">
+        Your mail app should have opened with everything filled in. Hit send there and your ticket reaches us.
+      </p>
+
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={t(0.05)}
+        className="relative mt-8 rounded-[1.6rem] bg-card text-ink shadow-[0_24px_48px_-28px_rgb(9_12_23/0.55),0_2px_6px_-2px_rgb(9_12_23/0.12)] ring-1 ring-rule"
+      >
+        {/* the pass */}
+        <div className="px-6 pb-6 pt-5 sm:px-7">
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-mono text-[0.72rem] font-semibold tracking-[0.12em] text-ink-2">{ticket?.no}</span>
+            <motion.span
+              initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18, delay: 0.95 }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-l6 py-1 pl-1.5 pr-3 text-[0.78rem] font-bold text-[#0c1120]"
+            >
+              <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#0c1120] text-l6">
+                <Check className="size-3" strokeWidth={3.5} aria-hidden="true" />
+              </span>
+              Issued
+            </motion.span>
+          </div>
+
+          {/* the route: from the visitor to CODA, along their lines */}
+          <div className="mt-7 grid grid-cols-[auto_minmax(4.5rem,1fr)_auto] items-end gap-3 sm:gap-4">
+            <div className="min-w-0">
+              <span className="block text-[0.78rem] font-medium text-ink-3">From</span>
+              <span className="block max-w-[8.5ch] truncate font-display text-[1.35rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:88%] sm:max-w-[10ch] sm:text-[1.7rem]">
+                {first}
+              </span>
+            </div>
+            <div className="relative mb-[0.45rem] h-[5px] sm:mb-[0.6rem]" aria-hidden="true">
+              <motion.div
+                initial={reduce ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.9, ease, delay: 0.3 }}
+                className="absolute inset-0 flex origin-left overflow-hidden rounded-full"
+              >
+                {colors.map((c, i) => (
+                  <span key={i} className="flex-1" style={{ background: c }} />
+                ))}
+              </motion.div>
+              <span className="absolute -left-1 top-1/2 size-3.5 -translate-y-1/2 rounded-full border-[3px] border-ink bg-card" />
+              <motion.span
+                initial={reduce ? false : { scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 20, delay: 1.1 }}
+                className="absolute -right-1 top-1/2 -mt-[7px] size-3.5 rounded-full border-[3px] border-ink bg-card"
+              />
+            </div>
+            <div className="text-right">
+              <span className="block text-[0.78rem] font-medium text-ink-3">To</span>
+              <span className="block font-display text-[1.35rem] font-extrabold leading-none tracking-[-0.03em] [font-stretch:88%] sm:text-[1.7rem]">
+                CODA<span className="text-l2">.</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* the tear line: two punched notches and a dashed perforation */}
+        <div className="relative h-0" aria-hidden="true">
+          <span className="absolute -left-3 top-0 size-6 -translate-y-1/2 rounded-full bg-ground ring-1 ring-inset ring-rule [clip-path:inset(0_0_0_50%)]" />
+          <span className="absolute -right-3 top-0 size-6 -translate-y-1/2 rounded-full bg-ground ring-1 ring-inset ring-rule [clip-path:inset(0_50%_0_0)]" />
+          <span className="absolute inset-x-5 top-0 border-t-2 border-dashed border-rule-strong" />
+        </div>
+
+        {/* the stub */}
+        <dl className="grid gap-x-6 gap-y-4 px-6 pb-6 pt-6 sm:grid-cols-2 sm:px-7">
+          <div className="min-w-0">
+            <dt className="text-[0.78rem] font-medium text-ink-3">Passenger</dt>
+            <dd className="mt-0.5 truncate font-semibold">{ticket?.name}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[0.78rem] font-medium text-ink-3">We reply to</dt>
+            <dd className="mt-0.5 truncate font-semibold">{ticket?.email}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-[0.78rem] font-medium text-ink-3">Lines</dt>
+            <dd className="mt-1.5 flex flex-wrap gap-1.5">
+              {ticket?.lines.length ? (
+                ticket.lines.map((l) => (
+                  <span key={l} className="inline-flex items-center gap-1.5 rounded-full border border-rule-strong py-1 pl-2 pr-3 text-sm font-medium">
+                    <span className="size-2 rounded-full" style={{ background: typeLine[l] ? `var(--${typeLine[l]})` : "var(--ink-3)" }} />
+                    {l}
+                  </span>
+                ))
+              ) : (
+                <span className="font-semibold">We&apos;ll map them with you</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </motion.div>
+
+      <div className="mt-8 flex justify-end">
+        <button
+          type="button"
+          onClick={onDone}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-ground transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 active:translate-y-0"
+        >
+          Done
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }
