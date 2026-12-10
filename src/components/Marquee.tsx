@@ -26,7 +26,7 @@ function Row({ words, dark }: { words: string[]; dark?: boolean }) {
   );
 }
 
-/** Two crossing bands; speed follows the scroll velocity, direction follows the scroll direction. */
+/** Two crossing bands gliding in opposite directions at one steady speed, whatever the scroll does. */
 export function Marquee() {
   const root = useRef<HTMLElement>(null);
 
@@ -41,20 +41,14 @@ export function Marquee() {
         width: el.scrollWidth / 3,
         setX: gsap.quickSetter(el, "x", "px"),
       }));
-      let boost = 0;
-      let flip = 1;
       let active = false;
 
       const st = ScrollTrigger.create({
         trigger: root.current,
         start: "top bottom",
         end: "bottom top",
+        // runs only while the bands are on screen
         onToggle: (self) => (active = self.isActive),
-        onUpdate: (self) => {
-          const v = self.getVelocity();
-          flip = v < 0 ? -1 : 1;
-          boost = Math.min(Math.abs(v) / 120, 14);
-        },
       });
 
       const onResize = () => state.forEach((s) => (s.width = s.el.scrollWidth / 3));
@@ -62,10 +56,9 @@ export function Marquee() {
 
       const tick = (_t: number, dt: number) => {
         if (!active) return;
-        boost *= 0.92;
-        const speed = (0.9 + boost) * (dt / 16.67);
+        const speed = 0.9 * (dt / 16.67);
         state.forEach((s) => {
-          s.x += s.dir * flip * speed;
+          s.x += s.dir * speed;
           s.x = gsap.utils.wrap(-s.width, 0, s.x);
           s.setX(s.x);
         });
