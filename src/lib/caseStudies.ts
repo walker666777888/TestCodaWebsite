@@ -50,11 +50,11 @@ export const tari = {
 
   approach: {
     idea: "The Case Register",
-    body: "We designed the product around one idea. The platform looks and behaves like a well-kept official record: security paper, deep bottle-green ink and brass seals. Every case is a docket, every action a ledger entry, and nothing is ever quietly erased.",
+    body: "We designed the product around one idea. The platform looks and behaves like a well-kept official record: security paper, deep navy ink and gold seals. Every case is a docket, every action a ledger entry, and nothing is ever quietly erased.",
     palette: [
       { name: "Security paper", hex: "#F1F1EC", note: "Backgrounds" },
-      { name: "Bottle green", hex: "#0E3B2F", note: "Ink and sections" },
-      { name: "Brass", hex: "#B8862B", note: "Seals, status and focus" },
+      { name: "Deep navy", hex: "#0E3A5C", note: "Ink and sections" },
+      { name: "Gold", hex: "#F2C519", note: "Seals, status and focus" },
     ],
   },
 
@@ -156,23 +156,17 @@ export const tari = {
   ],
 
   shots: {
-    dashboard: shot("dashboard", "TARI Ethics dashboard with case totals, recent cases and status distribution", 1906, 937),
-    portal: shot("complainant-portal", "Complainant page with two choices: file a complaint or track one with a Tracking Code and PIN", 1397, 777),
-    intake: shot("intake-queue", "Intake queue listing new complaints awaiting triage, with filters", 1897, 932),
-    register: shot("case-register", "A client organisation's case register with status, severity and investigator columns", 1895, 932),
-    caseFile: shot("case-file", "A case file docket with source, severity, category, tabs and a private POC conversation", 1580, 763),
-    allCases: shot("all-cases", "All cases, grouped into one case file per client organisation", 1900, 937),
-    orgs: shot("organisations", "Client organisations with branded intake links and form actions", 1572, 852),
-    investigators: shot("investigators", "Investigators register, TARI-wide or limited to one organisation", 1583, 851),
-    pocs: shot("pocs", "Organisation POCs register and the create-POC form", 1582, 856),
-    analytics: shot("analytics", "Analytics filters and key figures", 1587, 795),
+    dashboard: shot("dashboard", "TARI Ethics dashboard with case totals, recent cases and status distribution", 1920, 972),
+    portal: shot("complainant-portal", "Complainant page with two choices: file a complaint or track one with a Tracking Code and PIN", 1127, 890),
+    intake: shot("intake-queue", "Intake queue listing new complaints awaiting triage, with filters", 1920, 972),
+    allCases: shot("all-cases", "All cases, grouped into one case file per client organisation", 1920, 972),
+    investigators: shot("investigators", "Investigators register, TARI-wide or limited to one organisation", 1920, 972),
+    analytics: shot("analytics", "Analytics key figures, open cases by age and the reporting profile", 1920, 972),
     gallery: [
-      shot("analytics-time", "Received and closed cases over time", 1516, 856, "Received vs closed over time"),
-      shot("analytics-age", "Open cases by age and the reporting profile", 1580, 572, "Open cases by age · reporting profile"),
-      shot("analytics-status", "Cases by status and by severity", 1578, 568, "Cases by status · severity"),
-      shot("analytics-category", "Cases by category and by department", 1540, 848, "Cases by category · department"),
-      shot("analytics-source", "Cases by source and email cases by organisation", 1565, 555, "Cases by source · email intake"),
-      shot("analytics-orgs", "Status by organisation", 1512, 861, "Status by organisation"),
+      shot("analytics-age", "Open cases by age and the reporting profile", 1540, 571, "Open cases by age · reporting profile"),
+      shot("analytics-status", "Cases by status and by severity", 1524, 539, "Cases by status · severity"),
+      shot("analytics-category", "Cases by category and by department", 1519, 887, "Cases by category · department"),
+      shot("analytics-source", "Cases by source: portal, email and hotline", 750, 539, "Cases by source"),
     ],
   },
 };

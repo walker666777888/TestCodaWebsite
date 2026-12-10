@@ -14,7 +14,8 @@ import { CaseBar, Eyebrow, Frame, H2, Lightbox, useCaseMotion, useCaseReady, her
 import { CaseBackdrop } from "./CaseBackdrop";
 
 /** the one line colour this case study wears, matching its tile on the Work grid */
-const PAGE = lines.find((l) => l.id === "l6")!;
+/** TARI's own blue, taken from the product's navy and chart blues: white text reads on it at 5.6:1 */
+const ACCENT = "#1f6aa5";
 
 const chapters = [
   { id: "overview", label: "Overview" },
@@ -112,7 +113,7 @@ export function CaseStudy() {
 
       <main id="main">
         {/* ---------- hero ---------- */}
-        <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme("var(--l6)", "dark") }}>
+        <section className="gutter relative overflow-hidden pb-[clamp(2.5rem,5vw,4rem)] pt-[6.5rem] sm:pt-28" style={{ ...heroTheme(ACCENT, "light") }}>
           <CaseBackdrop />
           <div className="relative mx-auto max-w-[80rem]">
             <p className="cs-hero-fade mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-ink-2">
@@ -154,8 +155,8 @@ export function CaseStudy() {
               <ol className="mt-12 grid gap-4 sm:grid-cols-2">
                 {tari.pillars.map((p, i) => (
                   <li key={p.title} className="cs-reveal relative overflow-hidden rounded-[1.4rem] border border-rule bg-card p-6">
-                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: `var(--${PAGE.id})` }} />
-                    <span className="font-mono text-xs font-bold" style={{ color: `color-mix(in oklab, var(--${PAGE.id}) 78%, var(--ink))` }}>0{i + 1}</span>
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5" style={{ background: ACCENT }} />
+                    <span className="font-mono text-xs font-bold" style={{ color: `color-mix(in oklab, ${ACCENT} 78%, var(--ink))` }}>0{i + 1}</span>
                     <h3 className="mt-2 font-display text-[1.45rem] font-bold tracking-[-0.02em]">{p.title}</h3>
                     <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
                   </li>
@@ -163,10 +164,10 @@ export function CaseStudy() {
               </ol>
               <div className="cs-reveal mt-6 flex flex-wrap gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full border border-rule-strong px-4 py-2 text-sm font-medium">
-                  <Lock className="size-4 text-l6" /> Complainants can stay anonymous
+                  <Lock className="size-4 text-[#3d87c4]" /> Complainants can stay anonymous
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full border border-rule-strong px-4 py-2 text-sm font-medium">
-                  <ShieldCheck className="size-4 text-l6" /> Every action on a case is permanently recorded
+                  <ShieldCheck className="size-4 text-[#3d87c4]" /> Every action on a case is permanently recorded
                 </span>
               </div>
             </section>
@@ -179,7 +180,7 @@ export function CaseStudy() {
               <ul className="mt-10 grid gap-x-10 gap-y-1 md:grid-cols-2">
                 {tari.needs.map((n, i) => (
                   <li key={n} className="cs-reveal flex gap-4 border-b border-rule py-5">
-                    <span className="font-display text-2xl font-extrabold leading-none [font-stretch:85%]" style={{ color: `color-mix(in oklab, var(--${PAGE.id}) 78%, var(--ink))` }}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-display text-2xl font-extrabold leading-none [font-stretch:85%]" style={{ color: `color-mix(in oklab, ${ACCENT} 78%, var(--ink))` }}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="text-[1.05rem] leading-relaxed">{n}</span>
                   </li>
                 ))}
@@ -188,7 +189,7 @@ export function CaseStudy() {
         </div>
 
         {/* approach: a full-width band in a CODA line colour, like the service line tiles */}
-        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(4rem,8vw,7rem)] text-[#0c1120]" style={{ background: "var(--l6)" }}>
+        <section id="approach" className="relative scroll-mt-20 overflow-hidden py-[clamp(4rem,8vw,7rem)] text-white" style={{ background: ACCENT }}>
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_0%_0%,rgb(255_255_255/0.22),transparent_60%)]" />
           {/* the six lines run off the band's lower edge */}
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 flex h-2">
@@ -217,7 +218,7 @@ export function CaseStudy() {
               <ol className="grid gap-1">
                 {tari.intake.points.map((p, i) => (
                   <li key={p.title} className="cs-reveal flex gap-4 border-b border-rule py-5">
-                    <span className="mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-bold text-[#0c1120]" style={{ background: "var(--l6)" }}>
+                    <span className="mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-bold text-white" style={{ background: ACCENT }}>
                       {i + 1}
                     </span>
                     <span>
@@ -250,7 +251,7 @@ export function CaseStudy() {
               <span
                 aria-hidden="true"
                 className="cs-life-fill absolute left-[15px] top-4 h-[calc(100%-2rem)] w-1.5 origin-top rounded-full md:left-4 md:right-4 md:top-[13px] md:h-1.5 md:w-auto md:origin-left"
-                style={{ background: `var(--${PAGE.id})` }}
+                style={{ background: ACCENT }}
               />
               <ol className="relative grid gap-8 md:grid-cols-6 md:gap-4">
                 {tari.lifecycle.map((st, i) => (
@@ -258,7 +259,7 @@ export function CaseStudy() {
                     <span
                       aria-hidden="true"
                       className="cs-life-dot relative z-10 size-8 rounded-full border-[6px] border-ink bg-station transition-[background-color,transform] duration-500"
-                      style={{ ["--dot" as string]: `var(--${PAGE.id})` }}
+                      style={{ ["--dot" as string]: ACCENT }}
                     />
                     <span className="cs-life-text">
                       <span className="block font-mono text-[0.68rem] font-semibold text-ink-3">STAGE {i + 1}</span>
@@ -272,7 +273,7 @@ export function CaseStudy() {
 
             <div className="mt-16 grid gap-6 lg:grid-cols-2">
               <Frame shot={s.intake} onOpen={setOpen} label="tari ethics · intake queue" className="cs-reveal" />
-              <Frame shot={s.caseFile} onOpen={setOpen} label="tari ethics · case file" className="cs-reveal" />
+              <Frame shot={s.allCases} onOpen={setOpen} label="tari ethics · all cases" className="cs-reveal" />
             </div>
             <ul className="mt-12 grid gap-x-10 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
               {tari.caseTools.map((t) => (
@@ -282,10 +283,6 @@ export function CaseStudy() {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              <Frame shot={s.register} onOpen={setOpen} label="tari ethics · case register" className="cs-reveal" />
-              <Frame shot={s.allCases} onOpen={setOpen} label="tari ethics · all cases" className="cs-reveal" />
-            </div>
           </section>
 
           {/* 4.3 roles */}
@@ -306,9 +303,9 @@ export function CaseStudy() {
                     aria-controls="role-panel"
                     onClick={() => setRole(i)}
                     className={`group flex min-h-16 items-center justify-between gap-4 rounded-2xl border px-5 py-4 text-left transition-colors duration-300 ${
-                      role === i ? "border-transparent text-[#0c1120]" : "border-rule-strong hover:border-ink"
+                      role === i ? "border-transparent text-white" : "border-rule-strong hover:border-ink"
                     }`}
-                    style={role === i ? { background: `var(--${PAGE.id})` } : undefined}
+                    style={role === i ? { background: ACCENT } : undefined}
                   >
                     <span>
                       <span className="block font-display text-[1.25rem] font-bold tracking-[-0.015em]">{ro.role}</span>
@@ -317,7 +314,7 @@ export function CaseStudy() {
                     <span
                       aria-hidden="true"
                       className={`size-3 shrink-0 rounded-full transition-transform duration-300 ${role === i ? "scale-125" : ""}`}
-                      style={{ background: role === i ? "currentColor" : `var(--${PAGE.id})` }}
+                      style={{ background: role === i ? "currentColor" : ACCENT }}
                     />
                   </button>
                 ))}
@@ -335,11 +332,11 @@ export function CaseStudy() {
                   className="grid gap-4 rounded-[1.6rem] border border-rule bg-card p-6 sm:grid-cols-2 sm:p-8"
                 >
                   <div>
-                    <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-l6">Can see</p>
+                    <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#3d87c4]">Can see</p>
                     <ul className="mt-4 grid gap-3">
                       {r.sees.map((x) => (
                         <li key={x} className="flex gap-3 leading-snug">
-                          <Check className="mt-0.5 size-4 shrink-0 text-l6" strokeWidth={3} aria-hidden="true" />
+                          <Check className="mt-0.5 size-4 shrink-0 text-[#3d87c4]" strokeWidth={3} aria-hidden="true" />
                           {x}
                         </li>
                       ))}
@@ -359,11 +356,7 @@ export function CaseStudy() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <div className="mt-10 grid gap-6 lg:grid-cols-3">
-              <Frame shot={s.orgs} onOpen={setOpen} label="tari ethics · client organisations" className="cs-reveal" />
-              <Frame shot={s.investigators} onOpen={setOpen} label="tari ethics · investigators" className="cs-reveal" />
-              <Frame shot={s.pocs} onOpen={setOpen} label="tari ethics · organisation pocs" className="cs-reveal" />
-            </div>
+            <Frame shot={s.investigators} onOpen={setOpen} label="tari ethics · investigators" className="cs-reveal mt-10" />
           </section>
 
           {/* 4.4 analytics + 4.5 live */}
@@ -389,9 +382,9 @@ export function CaseStudy() {
               ))}
             </div>
             <div className="cs-reveal mt-12 flex flex-col gap-4 rounded-[1.6rem] border border-rule bg-card p-6 sm:flex-row sm:items-center sm:p-8">
-              <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-full" style={{ background: "color-mix(in oklab, var(--l6) 18%, transparent)" }}>
-                <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: "var(--l6)" }} aria-hidden="true" />
-                <span className="relative size-3 rounded-full" style={{ background: "var(--l6)" }} />
+              <span className="relative inline-flex size-12 shrink-0 items-center justify-center rounded-full" style={{ background: `color-mix(in oklab, ${ACCENT} 18%, transparent)` }}>
+                <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: ACCENT }} aria-hidden="true" />
+                <span className="relative size-3 rounded-full" style={{ background: ACCENT }} />
               </span>
               <div>
                 <h3 className="font-display text-[1.3rem] font-bold tracking-[-0.015em]">Live updates</h3>
@@ -402,7 +395,7 @@ export function CaseStudy() {
         </div>
 
         {/* security: a dark band */}
-        <section id="security" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(4rem,8vw,7rem)] text-ground" style={bandTheme("var(--l6)", "dark")}>
+        <section id="security" className="relative scroll-mt-20 overflow-hidden bg-ink py-[clamp(4rem,8vw,7rem)] text-ground" style={bandTheme(ACCENT, "light")}>
           <div className="gutter mx-auto max-w-[80rem]">
             <p className="cs-reveal font-mono text-[0.72rem] font-semibold uppercase tracking-[0.2em] opacity-70">08 · Security and privacy by design</p>
             <h2 className="cs-reveal mt-5 max-w-[16ch] font-display text-[clamp(2.3rem,5vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.035em] [font-stretch:85%]">
@@ -428,7 +421,7 @@ export function CaseStudy() {
             <Eyebrow n="09">Design</Eyebrow>
             <H2>Calm, official and fast on purpose.</H2>
             <p className="cs-reveal mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-2">
-              Pale security-paper backgrounds, bottle-green sections, and brass accents used only for seals, status and focus.
+              Pale security-paper backgrounds, deep navy sections, and gold accents used only for seals, status and focus.
             </p>
             <ul className="mt-10 flex flex-wrap gap-2">
               {tari.design.details.map((d) => (
@@ -445,7 +438,7 @@ export function CaseStudy() {
             <H2>Quick on every connection.</H2>
             <ul className="mt-12 grid gap-4 md:grid-cols-3">
               {tari.performance.map((p) => (
-                <li key={p.title} className="cs-reveal rounded-[1.4rem] p-6" style={{ background: `color-mix(in oklab, var(--${PAGE.id}) 14%, transparent)` }}>
+                <li key={p.title} className="cs-reveal rounded-[1.4rem] p-6" style={{ background: `color-mix(in oklab, ${ACCENT} 14%, transparent)` }}>
                   <h3 className="font-display text-[1.3rem] font-bold tracking-[-0.015em]">{p.title}</h3>
                   <p className="mt-2 leading-relaxed text-ink-2">{p.body}</p>
                 </li>
