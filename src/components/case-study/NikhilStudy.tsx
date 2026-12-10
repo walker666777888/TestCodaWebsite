@@ -318,12 +318,6 @@ export function NikhilStudy() {
               </ol>
               <div className="order-1 lg:sticky lg:top-28 lg:order-2">
                 <div className="mx-auto w-full max-w-[32rem] overflow-hidden rounded-[1.1rem] border border-rule-strong bg-card shadow-[0_40px_80px_-40px_rgb(0_0_0/0.45)]">
-                  <span className="flex items-center gap-2 border-b border-rule bg-ground-2 px-4 py-2.5">
-                    <span className="size-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
-                    <span className="size-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
-                    <span className="size-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
-                    <span className="ml-3 truncate font-mono text-[0.68rem] tracking-[0.08em] text-ink-3">drnikhilagarwal.com</span>
-                  </span>
                   <button type="button" onClick={() => setOpen(s.site)} aria-label={`Enlarge screenshot: ${s.site.alt}`} data-cursor="View" className="nk-view block h-[min(34rem,62svh)] w-full overflow-hidden text-left">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={s.site.src} alt={s.site.alt} width={s.site.w} height={s.site.h} loading="lazy" decoding="async" className="nk-view-img block h-auto w-full will-change-transform" />

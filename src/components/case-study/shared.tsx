@@ -181,8 +181,9 @@ export function useCaseMotion(
   );
 }
 
-/** A screenshot in a quiet browser frame; pressing it opens the full-size view. */
-export function Frame({ shot, onOpen, className = "", label = "", priority = false }: { shot: Shot; onOpen: (s: Shot) => void; className?: string; label?: string; priority?: boolean }) {
+/** A screenshot in a plain rounded frame; pressing it opens the full-size view. (`label` is kept for callers; no
+ * window bar is drawn.) */
+export function Frame({ shot, onOpen, className = "", priority = false }: { shot: Shot; onOpen: (s: Shot) => void; className?: string; label?: string; priority?: boolean }) {
   return (
     <figure className={`cs-frame ${className}`}>
       <button
@@ -190,14 +191,14 @@ export function Frame({ shot, onOpen, className = "", label = "", priority = fal
         onClick={() => onOpen(shot)}
         aria-label={`Enlarge screenshot: ${shot.alt}`}
         data-cursor="View"
-        className="group block w-full overflow-hidden rounded-[1.1rem] border border-rule-strong bg-card text-left shadow-[0_40px_80px_-40px_rgb(0_0_0/0.45)] transition-transform duration-500 ease-[var(--ease-out)] hover:-translate-y-1"
+        className="group relative block w-full overflow-hidden rounded-[1.1rem] border border-rule-strong bg-card text-left shadow-[0_40px_80px_-40px_rgb(0_0_0/0.45)] transition-transform duration-500 ease-[var(--ease-out)] hover:-translate-y-1"
       >
-        <span className="flex items-center gap-2 border-b border-rule bg-ground-2 px-4 py-2.5">
-          <span className="size-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
-          <span className="size-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
-          <span className="size-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
-          <span className="ml-3 truncate font-mono text-[0.68rem] tracking-[0.08em] text-ink-3">{label}</span>
-          <Expand className="ml-auto size-3.5 text-ink-3 transition-transform duration-300 group-hover:scale-125" aria-hidden="true" />
+        {/* the enlarge cue sits on the shot's corner: a small solid chip (no blur), stronger on hover and focus */}
+        <span
+          aria-hidden="true"
+          className="absolute right-3 top-3 z-10 inline-flex size-8 items-center justify-center rounded-full bg-ink/75 text-ground opacity-80 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          <Expand className="size-3.5" />
         </span>
         <span className="block overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
