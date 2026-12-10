@@ -162,12 +162,8 @@ export function useCaseMotion(
       window.addEventListener("resize", sweep);
       const settle = window.setTimeout(sweep, 400);
 
-      // screenshots drift gently inside their frames
-      q(".cs-frame").forEach((f) => {
-        const img = f.querySelector(".cs-frame-media");
-        if (!img) return;
-        gsap.fromTo(img, { yPercent: -3, scale: 1.06 }, { yPercent: 3, scale: 1.06, ease: "none", scrollTrigger: { trigger: f, start: "top bottom", end: "bottom top", scrub: true } });
-      });
+      // screenshots sit still and whole in their frames: no zoom-and-drift, which cropped their edges (a thumbnail
+      // looked zoomed in next to the full view) and kept one scroll animation running per screenshot
 
       return () => {
         window.removeEventListener("scroll", sweep);
