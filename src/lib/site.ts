@@ -322,4 +322,5 @@ export const clients: Client[] = [
   { name: "TARI", person: "Kaushik Dutta", line: "l3", logo: "/clients/tari-qa.png", logoFill: true, built: "" },
   { name: "StickAround", person: "Anmol Gupta", role: "Founder", line: "l4", logo: "/clients/stickaround.png", logoFill: true, built: "Brand identity and a logo system" },
   { name: "FloraPark", person: "C.K Bhardwaj", role: "Founder", line: "l5", logo: "/clients/florapark.png", built: "Brand identity, visual design and content" },
+  { name: "Travel Boutique Online", line: "l1", logo: "/clients/travel-boutique-online.png", built: "" },
 ];

@@ -23,7 +23,7 @@ function Pill({ c, copy }: { c: Client; copy?: boolean }) {
     <li aria-hidden={copy || undefined} className="client-bob shrink-0">
       <div className="client-pill flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5 md:gap-3.5 md:py-2 md:pl-2 md:pr-7 shadow-[0_14px_28px_-16px_rgb(0_0_0/0.45)]" style={{ background: `var(--${line.id})`, color: ink }}>
         {/* the badge grows to fit a logo of any shape; until one is supplied it carries the initials */}
-        <span className={`client-badge inline-flex h-10 min-w-10 max-w-[9rem] items-center justify-center overflow-hidden rounded-full bg-white md:h-12 md:min-w-12 ${c.logoFill ? "w-10 p-[6px] md:w-12 md:p-[7px]" : "px-2.5 md:px-3"}`}>
+        <span className={`client-badge inline-flex h-10 min-w-10 max-w-[11rem] items-center justify-center overflow-hidden rounded-full bg-white md:h-12 md:min-w-12 ${c.logoFill ? "w-10 p-[6px] md:w-12 md:p-[7px]" : "px-2.5 md:px-3"}`}>
           {c.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={c.logo} alt="" draggable={false} className={c.logoFill ? "size-full rounded-full object-cover" : "max-h-6 max-w-full object-contain md:max-h-7"} />
