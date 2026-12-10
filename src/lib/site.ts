@@ -322,4 +322,5 @@ export const clients: Client[] = [
   { name: "StickAround", person: "Anmol Gupta", role: "Founder", line: "l4", logo: "/clients/stickaround.png", logoFill: true, built: "Brand identity and a logo system" },
   { name: "FloraPark", person: "C.K Bhardwaj", role: "Founder", line: "l5", logo: "/clients/florapark.png", built: "Brand identity, visual design and content" },
   { name: "Travel Boutique Online", line: "l1", logo: "/clients/travel-boutique-online.png", built: "" },
+  { name: "Lemon Tree Hotels", line: "l6", logo: "/clients/lemon-tree-hotels.svg", built: "" },
 ];
